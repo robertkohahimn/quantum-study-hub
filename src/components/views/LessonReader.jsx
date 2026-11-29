@@ -10,6 +10,7 @@ import {
   getAdjacentRoboticsChapters,
 } from '../../data/roboticsCurriculum';
 import { getChapterBridge } from '../../data/quantumBridges';
+import { getRoboticsChapterBridge } from '../../data/roboticsBridges';
 import { CIRCUIT_PRESETS } from '../../engine/quantumSimulator';
 import { MathBlock, MathInline, RichText } from '../MathFormula';
 import SelectionEli5Popover from '../SelectionEli5Popover';
@@ -129,7 +130,9 @@ export default function LessonReader({
     }
   };
 
-  const chapterBridge = !isRobotics ? getChapterBridge(chapter.id) : null;
+  const chapterBridge = isRobotics
+    ? getRoboticsChapterBridge(chapter.id)
+    : getChapterBridge(chapter.id);
   const showGuided = Boolean(chapterBridge && readingMode === 'guided');
 
   useEffect(() => {

@@ -106,7 +106,7 @@ export const ROBOTICS_TRACKS_PART_1 = [
             equation: 'T_{ab} = \\begin{pmatrix} R_{ab} & p_{ab} \\\\ 0 & 1 \\end{pmatrix} \\in SE(3), \\qquad T_{ab}^{-1} = \\begin{pmatrix} R_{ab}^T & -R_{ab}^T p_{ab} \\\\ 0 & 1 \\end{pmatrix}',
             aside: {
               label: 'Subscript Cancellation Rule',
-              text: 'Write transforms with explicit frame subscripts: T_world,hand = T_world,pelvis · T_pelvis,torso · T_torso,shoulder · T_shoulder,hand. Adjacent matching subscripts cancel visually like fractions!',
+              text: 'Write transforms with explicit frame subscripts: $T_{\\text{world,hand}} = T_{\\text{world,pelvis}} \\cdot T_{\\text{pelvis,torso}} \\cdot T_{\\text{torso,shoulder}} \\cdot T_{\\text{shoulder,hand}}$. Adjacent matching subscripts cancel visually like fractions!',
             },
           },
           {
@@ -187,7 +187,7 @@ export const ROBOTICS_TRACKS_PART_1 = [
           },
           {
             id: 'rq3-2',
-            prompt: 'In the Product of Exponentials formula T(θ) = e^{[S₁]θ₁}⋯e^{[Sₙ]θₙ} M, what does M represent?',
+            prompt: 'In the Product of Exponentials formula $T(\\theta) = e^{[\\mathcal{S}_1]\\theta_1} \\cdots e^{[\\mathcal{S}_n]\\theta_n} M$, what does $M$ represent?',
             options: [
               'The joint mass matrix',
               'The end-effector pose SE(3) when all joint angles are zero',
@@ -279,7 +279,7 @@ export const ROBOTICS_TRACKS_PART_1 = [
           },
           {
             front: 'Write the whole-body Center of Mass formula.',
-            back: 'p_CoM(q) = (1 / M) ∑ᵢ mᵢ pᵢ(q), where M = ∑ mᵢ is total robot mass.',
+            back: '$p_{\\text{CoM}}(q) = \\frac{1}{M} \\sum_i m_i p_i(q)$, where $M = \\sum m_i$ is total robot mass.',
           },
         ],
       },
@@ -456,7 +456,7 @@ export const ROBOTICS_TRACKS_PART_1 = [
             equation: 'M(q)\\ddot{q} + C(q,\\dot{q})\\dot{q} + g(q) = S^T \\tau + J_c(q)^T f_c',
             aside: {
               label: 'Selection Matrix Sᵀ',
-              text: 'Because the first 6 floating-base rows have NO motors attached, S = [0_{n×6}, I_n] maps motor torques τ only onto the actuated joints—meaning the torso can ONLY accelerate by pushing against the ground via J_cᵀ f_c!',
+              text: 'Because the first 6 floating-base rows have NO motors attached, $S = [0_{n \\times 6},\\; I_n]$ maps motor torques $\\tau$ only onto the actuated joints—meaning the torso can ONLY accelerate by pushing against the ground via $J_c^T f_c$!',
             },
           },
           {
@@ -555,7 +555,7 @@ export const ROBOTICS_TRACKS_PART_1 = [
         flashcards: [
           {
             front: 'Write the formula for reflected rotor inertia across gear ratio N.',
-            back: 'I_reflected = N² I_rotor.',
+            back: '$I_{\\text{reflected}} = N^2 I_{\\text{rotor}}$.',
           },
           {
             front: 'What makes a Quasi-Direct Drive (QDD) backdrivable?',

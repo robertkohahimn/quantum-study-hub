@@ -34,7 +34,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
             equation: '\\ddot{x} = \\omega_0^2 \\big(x - p_{\\text{ZMP}}\\big), \\qquad \\omega_0 = \\sqrt{\\frac{g}{z_c}}, \\qquad p_{\\text{ZMP}} = x - \\frac{z_c}{g}\\ddot{x}',
             aside: {
               label: 'The Support Polygon Rule',
-              text: 'Because the foot cannot pull down on the floor (unilateral contact), the ZMP MUST stay strictly inside the convex hull of the supporting feet! If required p_ZMP leaves the toe edge, the foot rolls and the robot tips.',
+              text: 'Because the foot cannot pull down on the floor (unilateral contact), the ZMP MUST stay strictly inside the convex hull of the supporting feet! If required $p_{\\text{ZMP}}$ leaves the toe edge, the foot rolls and the robot tips.',
             },
           },
           {
@@ -104,7 +104,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
             equation: '\\xi = x + \\frac{\\dot{x}}{\\omega_0}, \\qquad \\dot{x} = \\omega_0(\\xi - x), \\qquad \\dot{\\xi} = \\omega_0(\\xi - p_{\\text{ZMP}})',
             aside: {
               label: 'Physical Meaning of ξ',
-              text: 'The Capture Point ξ is the EXACT spot on the floor where you must step (setting p_ZMP = ξ) so that the robot coasts exponentially to a complete, balanced stop directly over that foot!',
+              text: 'The Capture Point ξ is the EXACT spot on the floor where you must step (setting $p_{\\text{ZMP}} = \\xi$) so that the robot coasts exponentially to a complete, balanced stop directly over that foot!',
             },
           },
           {
@@ -169,7 +169,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
             equation: '\\min_{\\ddot{q},\\, f_c} \\; \\sum_k w_k \\big\\| J_k \\ddot{q} + \\dot{J}_k \\dot{q} - \\ddot{x}_k^{\\text{des}} \\big\\|^2 \\quad \\text{s.t.} \\quad M\\ddot{q} + h = S^T\\tau + J_c^T f_c, \\;\\; |f_{x,y}| \\le \\mu f_z, \\;\\; f_z \\ge 0',
             aside: {
               label: 'Why Linearized Friction Pyramids?',
-              text: 'The exact Coulomb friction cone √(f_x² + f_y²) ≤ μ f_z is quadratic, whereas the inscribed 4-sided pyramid |f_x| ≤ (μ/√2)f_z, |f_y| ≤ (μ/√2)f_z is strictly linear—letting solvers like OSQP or ProxQP solve in < 0.3 milliseconds!',
+              text: 'The exact Coulomb friction cone $\\sqrt{f_x^2 + f_y^2} \\le \\mu f_z$ is quadratic, whereas the inscribed 4-sided pyramid $|f_x| \\le \\frac{\\mu}{\\sqrt{2}} f_z$, $|f_y| \\le \\frac{\\mu}{\\sqrt{2}} f_z$ is strictly linear—letting solvers like OSQP or ProxQP solve in < 0.3 milliseconds!',
             },
           },
         ],
@@ -243,7 +243,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
             equation: '\\hat{\\theta}_k = \\alpha\\big(\\hat{\\theta}_{k-1} + \\omega_{\\text{gyro}} \\Delta t\\big) + (1 - \\alpha)\\theta_{\\text{accel}}',
             aside: {
               label: 'Leg Odometry Contact Trick',
-              text: 'Whenever a foot is firmly planted on the floor (v_foot = 0), forward kinematics from that stationary foot directly measures pelvis velocity v_base = −J_foot q̇—anchoring the EKF without needing GPS or external motion capture!',
+              text: 'Whenever a foot is firmly planted on the floor ($v_{\\text{foot}} = 0$), forward kinematics from that stationary foot directly measures pelvis velocity $v_{\\text{base}} = -J_{\\text{foot}} \\dot{q}$—anchoring the EKF without needing GPS or external motion capture!',
             },
           },
         ],
@@ -280,7 +280,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
           },
           {
             front: 'Why is Invariant EKF (InEKF) popular on modern humanoids?',
-            back: 'Formulating state error directly on the matrix Lie group SE_K(3) makes error dynamics independent of the current state estimate, improving stability.',
+            back: 'Formulating state error directly on the matrix Lie group $\\mathrm{SE}_K(3)$ makes error dynamics independent of the current state estimate, improving stability.',
           },
         ],
       },
@@ -578,7 +578,7 @@ export const ROBOTICS_TRACKS_PART_2 = [
               'The frontier of humanoid robotics unites internet-scale **Vision-Language Models (VLMs)** with high-rate physical control in a hierarchical **Vision-Language-Action (VLA)** stack (e.g., Helix, π₀, GR00T, Gemini Robotics):',
               'A large multimodal **System 2** backbone runs at 5–10 Hz to parse natural language (*"put the fragile mug on the top shelf"*), reason about affordances, and emit continuous latent conditioning tokens. A lightweight **System 1** diffusion/flow-matching motor head runs at 50–200 Hz on onboard GPUs to output smooth whole-body joint targets, wrapped inside a deterministic **1,000 Hz safety & balance layer**.',
             ],
-            equation: '\\underbrace{\\text{VLM (System 2, } 7\\text{ Hz)}}_{\\text{Language + Scene Reasoning}} \\;\\longrightarrow\\; \\underbrace{\\text{Flow/Diffusion Policy (System 1, } 100\\text{ Hz)}}_{\\text{Dexterous Whole-Body Actions}} \\;\\longrightarrow\\; \\underbrace{\\text{PD / CBF Safety Shield (} 1\\text{ kHz)}}_{\\text{Torque, Balance & ISO Safety}}',
+            equation: '\\underbrace{\\text{VLM (Sys 2, } 7\\text{ Hz)}}_{\\text{Language + Reasoning}} \\;\\longrightarrow\\; \\underbrace{\\text{Flow / Diffusion (Sys 1, } 100\\text{ Hz)}}_{\\text{Whole-Body Actions}} \\;\\longrightarrow\\; \\underbrace{\\text{PD / CBF Shield (} 1\\text{ kHz)}}_{\\text{Torque \\& ISO Safety}}',
             aside: {
               label: 'Control Barrier Functions (CBFs)',
               text: 'Because neural policies can occasionally hallucinate unsafe accelerations, safety-critical deployments filter actions through a fast QP Control Barrier Function guaranteeing h(x) ≥ 0 (collision avoidance, joint limits, and human contact force caps).',
