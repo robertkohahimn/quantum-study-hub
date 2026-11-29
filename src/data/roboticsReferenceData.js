@@ -11,7 +11,7 @@ export const ROBOTICS_OPERATORS_REF = [
     blochAxis: 'Orthogonal group det(R) = +1',
     matrixTex: 'R_z(\\theta) = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta & 0 \\\\ \\sin\\theta & \\cos\\theta & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}',
     actionTex: 'R^T R = I, \\quad R^{-1} = R^T',
-    eigenvalues: '1 (axis), e^{±iθ}',
+    eigenvalues: '1 (axis), $e^{\\pm i\\theta}$',
     identities: ['det(R) = +1', 'R(θ₁)R(θ₂) ≠ R(θ₂)R(θ₁) in 3D'],
     notes: 'Columns represent the local body X, Y, Z axes expressed in the parent/world coordinate frame.',
   },

@@ -1,10 +1,16 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
 
+function normalizeTex(tex) {
+  return String(tex)
+    .replace(/°/g, '^\\circ')
+    .replace(/[‘’]/g, "'");
+}
+
 export function MathBlock({ tex }) {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(tex, {
+      return katex.renderToString(normalizeTex(tex), {
         displayMode: true,
         throwOnError: false,
         strict: false,
@@ -25,7 +31,7 @@ export function MathBlock({ tex }) {
 export function MathInline({ tex }) {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(tex, {
+      return katex.renderToString(normalizeTex(tex), {
         displayMode: false,
         throwOnError: false,
         strict: false,

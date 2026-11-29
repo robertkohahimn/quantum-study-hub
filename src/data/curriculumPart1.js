@@ -50,10 +50,10 @@ export const TRACKS_PART_1 = [
         checks: [
           {
             id: 'q1-1',
-            prompt: 'Two indistinguishable quantum paths to the same detector have amplitudes α₁ = 1/2 and α₂ = (1/2)e^{iπ}. What is the observed detection probability P?',
+            prompt: 'Two indistinguishable quantum paths to the same detector have amplitudes $\\alpha_1 = 1/2$ and $\\alpha_2 = \\frac{1}{2}e^{i\\pi}$. What is the observed detection probability P?',
             options: ['0', '1/4', '1/2', '1'],
             answerIndex: 0,
-            explanation: 'Since e^{iπ} = -1, we have α₁ + α₂ = 1/2 - 1/2 = 0. Total destructive interference yields P = |0|² = 0, even though each path alone would have probability 1/4.',
+            explanation: 'Since $e^{i\\pi} = -1$, we have $\\alpha_1 + \\alpha_2 = 1/2 - 1/2 = 0$. Total destructive interference yields $P = |0|^2 = 0$, even though each path alone would have probability 1/4.',
           },
           {
             id: 'q1-2',
@@ -66,11 +66,11 @@ export const TRACKS_PART_1 = [
         flashcards: [
           {
             front: 'What is the difference between global phase and relative phase?',
-            back: 'Global phase multiplies the entire statevector by e^{iγ} and cancels out in every measurement probability |e^{iγ}α|² = |α|². Relative phase e^{iΔφ} between distinct basis components alters interference terms and is physically measurable.',
+            back: 'Global phase multiplies the entire statevector by $e^{i\\gamma}$ and cancels out in every measurement probability $|e^{i\\gamma}\\alpha|^2 = |\\alpha|^2$. Relative phase $e^{i\\Delta\\phi}$ between distinct basis components alters interference terms and is physically measurable.',
           },
           {
-            front: 'Write the complex conjugate and squared modulus of α = r e^{iφ}.',
-            back: 'Conjugate: α* = r e^{-iφ}. Squared modulus: |α|² = α*α = r².',
+            front: 'Write the complex conjugate and squared modulus of $\\alpha = r e^{i\\phi}$.',
+            back: 'Conjugate: $\\alpha^* = r e^{-i\\phi}$. Squared modulus: $|\\alpha|^2 = \\alpha^*\\alpha = r^2$.',
           },
         ],
       },
@@ -138,8 +138,8 @@ export const TRACKS_PART_1 = [
             back: 'The two states |φ⟩ and |ψ⟩ are orthogonal and can be perfectly distinguished by a projective measurement in a basis containing them.',
           },
           {
-            front: 'What is the completeness relation for an orthonormal basis {|e_k⟩}?',
-            back: '∑_k |e_k⟩⟨e_k| = I (the identity operator).',
+            front: 'What is the completeness relation for an orthonormal basis $\\{|e_k\\rangle\\}$?',
+            back: '$\\sum_k |e_k\\rangle\\langle e_k| = I$ (the identity operator).',
           },
         ],
       },
@@ -200,7 +200,7 @@ export const TRACKS_PART_1 = [
             prompt: 'How many complex amplitudes specify an arbitrary pure state of 10 qubits?',
             options: ['20', '100', '512', '1024'],
             answerIndex: 3,
-            explanation: 'An n-qubit register spans 2^n basis states, so 10 qubits require 2^10 = 1024 complex amplitudes.',
+            explanation: 'An n-qubit register spans $2^n$ basis states, so 10 qubits require $2^{10} = 1024$ complex amplitudes.',
           },
         ],
         flashcards: [
@@ -267,7 +267,7 @@ export const TRACKS_PART_1 = [
             prompt: 'Where does the state |−i⟩ = (|0⟩ - i|1⟩)/√2 lie on the Bloch sphere?',
             options: ['+X axis', '-X axis', '+Y axis', '-Y axis'],
             answerIndex: 3,
-            explanation: 'Comparing with cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩ gives θ = π/2 and e^{iφ} = -i (φ = 3π/2), so (x, y, z) = (0, -1, 0), the -Y pole.',
+            explanation: 'Comparing with $\\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle$ gives $\\theta = \\pi/2$ and $e^{i\\phi} = -i$ ($\\phi = 3\\pi/2$), so (x, y, z) = (0, -1, 0), the -Y pole.',
           },
           {
             id: 'q4-2',
@@ -280,7 +280,7 @@ export const TRACKS_PART_1 = [
         flashcards: [
           {
             front: 'Write the Bloch parameterization of an arbitrary pure single-qubit state.',
-            back: '|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩ with θ ∈ [0, π] and φ ∈ [0, 2π).',
+            back: '$|\\psi\\rangle = \\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle$ with $\\theta \\in [0, \\pi]$ and $\\phi \\in [0, 2\\pi)$.',
           },
           {
             front: 'What does a Bloch vector of length r < 1 signify?',
@@ -481,10 +481,10 @@ export const TRACKS_PART_1 = [
           },
           {
             id: 'q7-2',
-            prompt: 'For a maximally entangled Bell state |Φ⁺⟩, what is the purity Tr(ρ_A²) of a single qubit’s reduced density matrix?',
+            prompt: 'For a maximally entangled Bell state |Φ⁺⟩, what is the purity $\\mathrm{Tr}(\\rho_A^2)$ of a single qubit’s reduced density matrix?',
             options: ['0', '1/2', '1/√2', '1'],
             answerIndex: 1,
-            explanation: 'Since ρ_A = I/2, we have ρ_A² = I/4, and Tr(I/4) = 1/4 + 1/4 = 1/2 (minimum possible purity for a 2-level system).',
+            explanation: 'Since $\\rho_A = I/2$, we have $\\rho_A^2 = I/4$, and $\\mathrm{Tr}(I/4) = 1/4 + 1/4 = 1/2$ (minimum possible purity for a 2-level system).',
           },
         ],
         flashcards: [
@@ -555,7 +555,7 @@ export const TRACKS_PART_1 = [
               'Only when S > 2.5.',
             ],
             answerIndex: 1,
-            explanation: 'Bob’s reduced density matrix ρ_B = I/2 is completely unaffected by any local unitary or measurement Alice performs; correlations only appear when they compare records classically.',
+            explanation: 'Bob’s reduced density matrix $\\rho_B = I/2$ is completely unaffected by any local unitary or measurement Alice performs; correlations only appear when they compare records classically.',
           },
         ],
         flashcards: [
@@ -565,7 +565,7 @@ export const TRACKS_PART_1 = [
           },
           {
             front: 'Why can’t entanglement be used for superluminal signaling?',
-            back: 'Local operations on subsystem A leave the reduced density matrix ρ_B = Tr_A(ρ_AB) strictly invariant (No-Signaling Theorem).',
+            back: 'Local operations on subsystem A leave the reduced density matrix $\\rho_B = \\mathrm{Tr}_A(\\rho_{AB})$ strictly invariant (No-Signaling Theorem).',
           },
         ],
       },
@@ -635,7 +635,7 @@ export const TRACKS_PART_1 = [
           },
           {
             front: 'What is Bob’s general Pauli recovery formula given Alice’s measurement bits (m₀, m₁)?',
-            back: 'Bob applies Z^{m₀} X^{m₁} (i.e., apply X first if m₁ = 1, then Z if m₀ = 1).',
+            back: 'Bob applies $Z^{m_0} X^{m_1}$ (i.e., apply $X$ first if $m_1 = 1$, then $Z$ if $m_0 = 1$).',
           },
         ],
       },

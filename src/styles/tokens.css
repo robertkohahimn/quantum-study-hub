@@ -201,8 +201,24 @@ button {
 
 /* KaTeX Integration Polish */
 .katex {
-  font-size: 1.03em;
+  font-size: 1.04em;
+  font-style: normal !important;
+  font-weight: 400;
   color: var(--ink-primary);
+  text-rendering: optimizeLegibility;
+}
+
+.lesson-p .katex,
+.bridge-row-body .katex,
+.section-intuition-text .katex,
+.worked-step-detail .katex,
+.misconception-myth .katex,
+.misconception-reality .katex,
+.check-prompt .katex,
+.check-option .katex,
+.check-explanation .katex,
+.flashcard-text .katex {
+  padding: 0 0.04em;
 }
 
 .katex-display {

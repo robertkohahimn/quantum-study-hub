@@ -21,8 +21,8 @@ export const QUANTUM_BRIDGES_PART_1 = {
           'If you roll two ways to win in classical probability, your chance of winning can only go UP ($p_1 + p_2$). Quantum mechanics breaks that rule: you add complex numbers FIRST, and square the length SECOND. Because complex numbers can point in opposite directions, two valid paths can sum to zero!',
         symbols: [
           { sym: '\\alpha = a + bi', reads: '“alpha equals a plus b-i”', meaning: 'A complex probability amplitude: a 2D arrow with horizontal part $a$ and vertical part $b$, where $i = \\sqrt{-1}$.' },
-          { sym: '|\\alpha|^2', reads: '“modulus squared of alpha”', meaning: 'The squared length $a^2 + b^2$ of the arrow—this converts an amplitude into an actual observable probability between $0$ and $1$.' },
-          { sym: '\\phi_2 - \\phi_1', reads: '“delta phi (relative phase)”', meaning: 'The angle between the two arrows. $0°$ means they point together (boost); $180°$ ($\\pi$ rad) means they point opposite (cancel).' },
+          { sym: '|\\alpha|^2', reads: '“modulus squared of alpha”', meaning: 'The squared length $a^2 + b^2$ of the arrow—this converts an amplitude into an actual observable probability between 0 and 1.' },
+          { sym: '\\phi_2 - \\phi_1', reads: '“delta phi (relative phase)”', meaning: 'The angle between the two arrows. 0° means they point together (boost); 180° ($\\pi$ rad) means they point opposite (cancel).' },
         ],
       },
       {
@@ -37,11 +37,11 @@ export const QUANTUM_BRIDGES_PART_1 = {
     workedExample: {
       title: 'Two Paths to a Detector — Classical vs. Quantum Math',
       setup:
-        'Suppose a photon can reach a detector via Path A or Path B. Path A alone would give probability $25\\%$, and Path B alone would also give $25\\%$. So each arrow has length $r = \\sqrt{0.25} = 0.5$. Let’s compare what happens when Path B is delayed by half a wavelength (phase $\\pi$).',
+        'Suppose a photon can reach a detector via Path A or Path B. Path A alone would give probability 25%, and Path B alone would also give 25%. So each arrow has length $r = \\sqrt{0.25} = 0.5$. Let’s compare what happens when Path B is delayed by half a wavelength (phase $\\pi$).',
       steps: [
         {
           label: 'Step 1 — Write each path as a complex arrow',
-          detail: 'Path A points right: $\\alpha_1 = 0.5\\,e^{i\\cdot 0} = +0.5$. Path B is rotated by $\\pi$ ($180°$), so $\\alpha_2 = 0.5\\,e^{i\\pi} = -0.5$.',
+          detail: 'Path A points right: $\\alpha_1 = 0.5\\,e^{i\\cdot 0} = +0.5$. Path B is rotated by $\\pi$ (180°), so $\\alpha_2 = 0.5\\,e^{i\\pi} = -0.5$.',
         },
         {
           label: 'Step 2 — Add the arrows BEFORE squaring',
@@ -49,11 +49,11 @@ export const QUANTUM_BRIDGES_PART_1 = {
         },
         {
           label: 'Step 3 — Square the length to get probability',
-          detail: 'Probability is $P = |\\alpha_{\\text{total}}|^2 = |0|^2 = 0\\%$. Wait—what if Path B were only rotated by $90°$ ($\\pi/2$)? Then $\\alpha_2 = 0.5i$, so $\\alpha_{\\text{total}} = 0.5 + 0.5i$ and $P = 0.5^2 + 0.5^2 = 0.50$ ($50\\%$, matching classical addition!).',
+          detail: 'Probability is $P = |\\alpha_{\\text{total}}|^2 = |0|^2 = 0\\%$. Wait—what if Path B were only rotated by 90° ($\\pi/2$)? Then $\\alpha_2 = 0.5i$, so $\\alpha_{\\text{total}} = 0.5 + 0.5i$ and $P = 0.5^2 + 0.5^2 = 0.50$ (50%, matching classical addition!).',
         },
       ],
       takeaway:
-        'Opening a second path can raise probability to $100\\%$ ($|0.5+0.5|^2 = 1$), leave it at $50\\%$, or crush it to $0\\%$—all depending purely on the relative angle $\\Delta\\phi$.',
+        'Opening a second path can raise probability to 100% ($|0.5+0.5|^2 = 1$), leave it at 50%, or crush it to 0%—all depending purely on the relative angle $\\Delta\\phi$.',
     },
     misconception: {
       myth: '“Complex numbers are just a mathematical trick; probabilities could have been negative real numbers instead.”',
@@ -70,7 +70,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
       mentalModel:
         'Think of $|\\psi\\rangle$ as a named column vector (`np.array([[alpha], [beta]])`), and $\\langle\\phi|$ as its conjugate-transposed row vector (`phi.conj().T`). When they kiss in the middle, $\\langle\\phi|\\psi\\rangle$ is just a single number (dot product = similarity score). When they face away, $|\\psi\\rangle\\langle\\phi|$ is a matrix (outer product).',
       whyNow:
-        'Writing out $16$-entry column vectors for 4 qubits becomes unreadable fast. Dirac notation lets you write a 50-qubit state in half a line and read off probabilities at a glance.',
+        'Writing out 16-entry column vectors for 4 qubits becomes unreadable fast. Dirac notation lets you write a 50-qubit state in half a line and read off probabilities at a glance.',
     },
     sectionGuides: [
       {
@@ -87,7 +87,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
           'In ordinary 2D geometry, the dot product $\\vec{u}\\cdot\\vec{v}$ tells you how much two arrows line up, and $\\vec{v}\\cdot\\vec{v} = \\|\\vec{v}\\|^2$ gives the squared length. The bra-ket inner product $\\langle\\phi|\\psi\\rangle$ is the EXACT complex version of the dot product—we conjugate the first vector so that a vector’s squared length $|\\alpha|^2 + |\\beta|^2$ is always a positive real number!',
         symbols: [
           { sym: '\\langle\\phi|\\psi\\rangle', reads: '“bra-phi ket-psi” (bracket!)', meaning: 'Complex dot product $\\phi_0^*\\psi_0 + \\phi_1^*\\psi_1$. Its squared magnitude $|\\langle\\phi|\\psi\\rangle|^2$ is the probability that state $|\\psi\\rangle$ passes a test for being $|\\phi\\rangle$.' },
-          { sym: '|+\\rangle, |-\\rangle', reads: '“ket plus, ket minus”', meaning: 'The $45°$ rotated axes: $\\frac{1}{\\sqrt{2}}(|0\\rangle \\pm |1\\rangle)$. Just like rotating your $x,y$ graph paper by $45°$, they are still perpendicular!' },
+          { sym: '|+\\rangle, |-\\rangle', reads: '“ket plus, ket minus”', meaning: 'The 45° rotated axes: $\\frac{1}{\\sqrt{2}}(|0\\rangle \\pm |1\\rangle)$. Just like rotating your $x,y$ graph paper by 45°, they are still perpendicular!' },
         ],
       },
     ],
@@ -115,7 +115,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
     misconception: {
       myth: '“$|0\\rangle$ is the zero vector $\\binom{0}{0}$.”',
       reality:
-        'NO! The label inside $|\\cdot\\rangle$ is just a *name*, like a dictionary key. $|0\\rangle = \\binom{1}{0}$ has length $1$ (it means “definitely bit 0”). The actual zero vector is written plain $0$ with no ket brackets.',
+        'NO! The label inside $|\\cdot\\rangle$ is just a *name*, like a dictionary key. $|0\\rangle = \\binom{1}{0}$ has length 1 (it means “definitely bit 0”). The actual zero vector is written plain 0 with no ket brackets.',
     },
   },
 
@@ -132,10 +132,10 @@ export const QUANTUM_BRIDGES_PART_1 = {
     sectionGuides: [
       {
         plainEnglish:
-          'Because total probability $|\\alpha|^2 + |\\beta|^2$ must ALWAYS stay equal to $100\\%$ after a gate runs, every quantum gate matrix $U$ must preserve vector lengths. The exact mathematical condition for preserving complex vector lengths is $U^\\dagger U = I$—meaning you can ALWAYS undo any quantum gate by running its conjugate transpose $U^\\dagger$!',
+          'Because total probability $|\\alpha|^2 + |\\beta|^2$ must ALWAYS stay equal to 100% after a gate runs, every quantum gate matrix $U$ must preserve vector lengths. The exact mathematical condition for preserving complex vector lengths is $U^\\dagger U = I$—meaning you can ALWAYS undo any quantum gate by running its conjugate transpose $U^\\dagger$!',
         symbols: [
           { sym: 'U^\\dagger U = I', reads: '“U-dagger times U equals the Identity”', meaning: 'Every column of $U$ has length 1 and is perpendicular to every other column. Undoing $U$ is effortless: $U^{-1} = U^\\dagger$.' },
-          { sym: 'I', reads: '“the identity matrix”', meaning: 'The do-nothing matrix with $1$s on the diagonal and $0$s everywhere else.' },
+          { sym: 'I', reads: '“the identity matrix”', meaning: 'The do-nothing matrix with 1s on the diagonal and 0s everywhere else.' },
         ],
       },
       {
@@ -187,16 +187,16 @@ export const QUANTUM_BRIDGES_PART_1 = {
     prereqAnchor: 'Spherical coordinates (latitude/longitude) & trigonometry',
     bridge: {
       fromWhatYouKnow:
-        'Think of a globe of the Earth: any point on the surface needs just two numbers—**latitude** (how far south from the North Pole, $\\theta$) and **longitude** (how far around the equator, $\\phi$). Even though a qubit has two complex numbers ($4$ real numbers total), probability normalization and ignoring global phase trim those $4$ numbers down to exactly $2$ angles—so every pure single-qubit state is literally a GPS coordinate on a 3D globe!',
+        'Think of a globe of the Earth: any point on the surface needs just two numbers—**latitude** (how far south from the North Pole, $\\theta$) and **longitude** (how far around the equator, $\\phi$). Even though a qubit has two complex numbers (4 real numbers total), probability normalization and ignoring global phase trim those 4 numbers down to exactly 2 angles—so every pure single-qubit state is literally a GPS coordinate on a 3D globe!',
       mentalModel:
-        'North Pole = $|0\\rangle$ ($100\\%$ chance of 0). South Pole = $|1\\rangle$ ($100\\%$ chance of 1). Anywhere along the Equator = $50/50$ chance of 0 or 1, with your **longitude** $\\phi$ encoding the invisible relative phase between $|0\\rangle$ and $|1\\rangle$.',
+        'North Pole = $|0\\rangle$ (100% chance of 0). South Pole = $|1\\rangle$ (100% chance of 1). Anywhere along the Equator = $50/50$ chance of 0 or 1, with your **longitude** $\\phi$ encoding the invisible relative phase between $|0\\rangle$ and $|1\\rangle$.',
       whyNow:
         'Once you see a single qubit as a point on a sphere, every quantum gate stops being an ugly $2\\times 2$ matrix of complex numbers and becomes a simple 3D rotation of that globe!',
     },
     sectionGuides: [
       {
         plainEnglish:
-          'Why is there a $\\theta/2$ inside the sine and cosine? Here’s the punchline: in 2D Hilbert space, $|0\\rangle$ and $|1\\rangle$ are $90°$ ($\\pi/2$) apart (orthogonal). On the 3D Bloch sphere, we put $|0\\rangle$ at the North Pole and $|1\\rangle$ at the South Pole—which is $180°$ ($\\pi$) apart! Dividing $\\theta$ by $2$ maps $180°$ on the globe cleanly back to $90°$ in vector space.',
+          'Why is there a $\\theta/2$ inside the sine and cosine? Here’s the punchline: in 2D Hilbert space, $|0\\rangle$ and $|1\\rangle$ are 90° ($\\pi/2$) apart (orthogonal). On the 3D Bloch sphere, we put $|0\\rangle$ at the North Pole and $|1\\rangle$ at the South Pole—which is 180° ($\\pi$) apart! Dividing $\\theta$ by 2 maps 180° on the globe cleanly back to 90° in vector space.',
         symbols: [
           { sym: '\\theta \\in [0, \\pi]', reads: '“theta (polar angle / latitude)”', meaning: 'Tilt down from the North Pole ($|0\\rangle$). Controls the 0-vs-1 probability split: $P(0) = \\cos^2(\\theta/2)$ and $P(1) = \\sin^2(\\theta/2)$.' },
           { sym: '\\phi \\in [0, 2\\pi)', reads: '“phi (azimuth / longitude)”', meaning: 'Spin around the equator. Does NOT change $P(0)$ vs $P(1)$, but completely determines how the qubit interferes with other gates!' },
@@ -204,7 +204,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
       },
       {
         plainEnglish:
-          'These three formulas simply convert spherical coordinates $(\\theta, \\phi)$ into standard 3D Cartesian coordinates $(x, y, z)$—the exact same formulas from multivariable calculus! Here, $z$ tells you how close you are to $|0\\rangle$ ($+1$) vs $|1\\rangle$ ($-1$), while $x$ and $y$ tell you which direction your phase points around the equator.',
+          'These three formulas simply convert spherical coordinates $(\\theta, \\phi)$ into standard 3D Cartesian coordinates $(x, y, z)$—the exact same formulas from multivariable calculus! Here, $z$ tells you how close you are to $|0\\rangle$ (+1) vs $|1\\rangle$ (-1), while $x$ and $y$ tell you which direction your phase points around the equator.',
         symbols: [
           { sym: 'z = \\cos\\theta', reads: '“z-coordinate on Bloch sphere”', meaning: 'Equals $P(0) - P(1)$. At the North Pole, $z=+1$; on the equator, $z=0$; at the South Pole, $z=-1$.' },
           { sym: 'x, y', reads: '“equatorial coordinates”', meaning: '$+x$ is $|+\\rangle$, $-x$ is $|-\\rangle$, $+y$ is $|i\\rangle$, and $-y$ is $|-i\\rangle$.' },
@@ -217,16 +217,16 @@ export const QUANTUM_BRIDGES_PART_1 = {
         'Let’s map two famous states—$|{-}\\rangle = \\frac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle)$ and $|i\\rangle = \\frac{1}{\\sqrt{2}}(|0\\rangle + i|1\\rangle)$—onto the 3D sphere.',
       steps: [
         {
-          label: 'Step 1 — Match |−⟩ against cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩',
-          detail: 'We need $\\cos(\\theta/2) = 1/\\sqrt{2}$ and $\\sin(\\theta/2) = 1/\\sqrt{2}$, so $\\theta/2 = 45° \\implies \\theta = 90°$ (right on the equator!). The minus sign on $|1\\rangle$ means $e^{i\\phi} = -1 \\implies \\phi = 180°$ ($\\pi$).',
+          label: 'Step 1 — Match $|{-}\\rangle$ against $\\cos(\\theta/2)|0\\rangle + e^{i\\phi}\\sin(\\theta/2)|1\\rangle$',
+          detail: 'We need $\\cos(\\theta/2) = 1/\\sqrt{2}$ and $\\sin(\\theta/2) = 1/\\sqrt{2}$, so $\\theta/2 = 45^\\circ \\implies \\theta = 90^\\circ$ (right on the equator!). The minus sign on $|1\\rangle$ means $e^{i\\phi} = -1 \\implies \\phi = 180^\\circ$ ($\\pi$).',
         },
         {
           label: 'Step 2 — Convert (θ=90°, φ=180°) to (x, y, z)',
-          detail: '$x = \\sin(90°)\\cos(180°) = -1$, $y = \\sin(90°)\\sin(180°) = 0$, $z = \\cos(90°) = 0$. So $|{-}\\rangle$ sits at $(-1, 0, 0)$—directly opposite $|+\\rangle$ at $(+1, 0, 0)$!',
+          detail: '$x = \\sin(90^\\circ)\\cos(180^\\circ) = -1$, $y = \\sin(90^\\circ)\\sin(180^\\circ) = 0$, $z = \\cos(90^\\circ) = 0$. So $|{-}\\rangle$ sits at $(-1, 0, 0)$—directly opposite $|+\\rangle$ at $(+1, 0, 0)$!',
         },
         {
           label: 'Step 3 — Repeat for |i⟩',
-          detail: 'Again $\\theta = 90°$ (equator), and $+i = e^{i\\pi/2}$ gives $\\phi = 90°$. So $(x, y, z) = (0, +1, 0)$—straight along the $+Y$ axis!',
+          detail: 'Again $\\theta = 90^\\circ$ (equator), and $+i = e^{i\\pi/2}$ gives $\\phi = 90^\\circ$. So $(x, y, z) = (0, +1, 0)$—straight along the $+Y$ axis!',
         },
       ],
       takeaway:
@@ -235,7 +235,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
     misconception: {
       myth: '“A qubit at the equator is just a classical coin that is 50% heads and 50% tails.”',
       reality:
-        'A classical 50/50 coin sits at the **center** of the sphere $(0, 0, 0)$—it has zero phase information. A pure quantum superposition sits on the **surface** at radius $1$ (like $(+1, 0, 0)$ for $|+\\rangle$). Applying a Hadamard gate to $|+\\rangle$ deterministically returns $|0\\rangle$ $100\\%$ of the time—something a random coin can never do!',
+        'A classical 50/50 coin sits at the **center** of the sphere $(0, 0, 0)$—it has zero phase information. A pure quantum superposition sits on the **surface** at radius 1 (like $(+1, 0, 0)$ for $|+\\rangle$). Applying a Hadamard gate to $|+\\rangle$ deterministically returns $|0\\rangle$ 100% of the time—something a random coin can never do!',
     },
   },
 
@@ -245,7 +245,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
       fromWhatYouKnow:
         'In 3D graphics or robotics, any orientation of a rigid object can be reached by a sequence of three axis rotations (Euler angles, like Yaw–Pitch–Roll). Single-qubit quantum gates are the EXACT same idea: every $2\\times 2$ unitary gate is simply a rotation of the Bloch sphere around some 3D axis!',
       mentalModel:
-        'The Pauli gates $X, Y, Z$ are $180°$ half-turns around the $x, y, z$ axes of the Bloch sphere. The $R_x(\\theta), R_y(\\theta), R_z(\\theta)$ gates let you turn smoothly by ANY angle $\\theta$. And the famous Hadamard gate $H$ is just a $180°$ flip around the $45°$ diagonal axis halfway between $X$ and $Z$—which swaps the North Pole ($|0\\rangle$) onto the Equator ($|+\\rangle$)!',
+        'The Pauli gates $X, Y, Z$ are 180° half-turns around the $x, y, z$ axes of the Bloch sphere. The $R_x(\\theta), R_y(\\theta), R_z(\\theta)$ gates let you turn smoothly by ANY angle $\\theta$. And the famous Hadamard gate $H$ is just a 180° flip around the 45° diagonal axis halfway between $X$ and $Z$—which swaps the North Pole ($|0\\rangle$) onto the Equator ($|+\\rangle$)!',
       whyNow:
         'Real quantum hardware doesn’t have 50 different physical gadgets for 50 gates—it just sends timed microwave/laser pulses implementing $R_x, R_y, R_z$ (or discrete $H$ + $T$ gates) to synthesize ANY single-qubit gate you want.',
     },
@@ -263,7 +263,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
           'Just as any 3D airplane orientation can be written with three Euler angles, the $ZYZ$ theorem proves that ANY $2\\times 2$ unitary gate—no matter how complicated—can be built with at most three rotations ($R_z$, then $R_y$, then $R_z$). And if you only have discrete fault-tolerant gates, $H$ and $T$ alone can approximate any rotation to arbitrary precision!',
         symbols: [
           { sym: 'e^{i\\alpha}', reads: '“global phase prefactor”', meaning: 'An overall phase factor you can safely ignore on a single qubit (matters only if the gate becomes controlled!).' },
-          { sym: 'T = \\mathrm{diag}(1, e^{i\\pi/4})', reads: '“the T gate (π/8 gate)”', meaning: 'A $45°$ rotation around the Z-axis. It is the crucial “non-Clifford” ingredient that unlocks universal quantum speedup.' },
+          { sym: 'T = \\mathrm{diag}(1, e^{i\\pi/4})', reads: '“the T gate (π/8 gate)”', meaning: 'A 45° rotation around the Z-axis. It is the crucial “non-Clifford” ingredient that unlocks universal quantum speedup.' },
         ],
       },
     ],
@@ -278,7 +278,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
         },
         {
           label: 'Step 2 — Pauli Z phase flip',
-          detail: '$Z|+\\rangle = \\frac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle) = |-\\rangle$. Visually: spinning $180°$ around the vertical $Z$-axis moves the arrow across the equator from $+X$ to $-X$.',
+          detail: '$Z|+\\rangle = \\frac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle) = |-\\rangle$. Visually: spinning 180° around the vertical $Z$-axis moves the arrow across the equator from $+X$ to $-X$.',
         },
         {
           label: 'Step 3 — Second Hadamard H',
@@ -286,12 +286,12 @@ export const QUANTUM_BRIDGES_PART_1 = {
         },
       ],
       takeaway:
-        'A tiny relative phase flip in the middle ($+$ to $-$) completely flipped the final measurement outcome from $100\\%$ `0` to $100\\%$ `1`! That is quantum interference in action.',
+        'A tiny relative phase flip in the middle ($+$ to $-$) completely flipped the final measurement outcome from 100% `0` to 100% `1`! That is quantum interference in action.',
     },
     misconception: {
       myth: '“$Z$ gate does nothing because it doesn’t change the probability of measuring 0 or 1.”',
       reality:
-        'True ONLY if you measure immediately after $Z$! If another gate like $H$ runs afterward, the phase flip caused by $Z$ completely redirects interference—turning $100\\%$ `0` into $100\\%$ `1`, as we just proved.',
+        'True ONLY if you measure immediately after $Z$! If another gate like $H$ runs afterward, the phase flip caused by $Z$ completely redirects interference—turning 100% `0` into 100% `1`, as we just proved.',
     },
   },
 
@@ -299,7 +299,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
     prereqAnchor: 'Orthogonal projections in linear algebra & basic probability',
     bridge: {
       fromWhatYouKnow:
-        'Think of polarized sunglasses: light vibrating at $45°$ hits a vertical polarizer. It doesn’t come out “half vertical, half horizontal”—each individual photon either passes through ($\\cos^2 45° = 50\\%$ chance) and is now **purely vertical**, or gets blocked! Quantum measurement is that exact projection onto a chosen set of perpendicular axes.',
+        'Think of polarized sunglasses: light vibrating at 45° hits a vertical polarizer. It doesn’t come out “half vertical, half horizontal”—each individual photon either passes through ($\\cos^2 45^\\circ = 50\\%$ chance) and is now **purely vertical**, or gets blocked! Quantum measurement is that exact projection onto a chosen set of perpendicular axes.',
       mentalModel:
         'Before measurement, a qubit lives smoothly anywhere on the Bloch sphere. When you measure along an axis (say $Z$), nature forces the qubit to snap either to the North Pole (`0`) or South Pole (`1`), with probability equal to the squared shadow (projection) onto that pole. Crucially, the original state is irreversibly erased—and because measurement destroys superposition, you can never copy an unknown qubit!',
       whyNow:
@@ -312,12 +312,12 @@ export const QUANTUM_BRIDGES_PART_1 = {
         symbols: [
           { sym: 'P_m = |m\\rangle\\langle m|', reads: '“projector onto outcome m”', meaning: 'A matrix that extracts the $|m\\rangle$ slice of a state. Applying it twice does nothing extra: $P_m^2 = P_m$.' },
           { sym: 'p(m) = \\langle\\psi|P_m|\\psi\\rangle', reads: '“Born’s rule probability”', meaning: 'Simplifies directly to $|\\langle m|\\psi\\rangle|^2$—literally the squared overlap between your state and outcome $|m\\rangle$.' },
-          { sym: '\\frac{P_m|\\psi\\rangle}{\\sqrt{p(m)}}', reads: '“post-measurement collapsed state”', meaning: 'Dividing by $\\sqrt{p(m)}$ simply rescales the projected arrow back to length $1$ so probabilities still sum to $100\\%$.' },
+          { sym: '\\frac{P_m|\\psi\\rangle}{\\sqrt{p(m)}}', reads: '“post-measurement collapsed state”', meaning: 'Dividing by $\\sqrt{p(m)}$ simply rescales the projected arrow back to length 1 so probabilities still sum to 100%.' },
         ],
       },
       {
         plainEnglish:
-          'Why can’t we build a quantum `Ctrl+C` copier? Because quantum gates are linear and preserve dot products! If a copier $U$ could clone both $|\\psi\\rangle$ and $|\\phi\\rangle$, the dot product before cloning ($\\langle\\phi|\\psi\\rangle$) would have to equal the dot product of the two cloned pairs ($\\langle\\phi|\\psi\\rangle^2$). The only numbers equal to their own square are $0$ and $1$—meaning you can ONLY clone states that are already orthogonal (like classical `0` and `1`), NEVER arbitrary superpositions!',
+          'Why can’t we build a quantum `Ctrl+C` copier? Because quantum gates are linear and preserve dot products! If a copier $U$ could clone both $|\\psi\\rangle$ and $|\\phi\\rangle$, the dot product before cloning ($\\langle\\phi|\\psi\\rangle$) would have to equal the dot product of the two cloned pairs ($\\langle\\phi|\\psi\\rangle^2$). The only numbers equal to their own square are 0 and 1—meaning you can ONLY clone states that are already orthogonal (like classical `0` and `1`), NEVER arbitrary superpositions!',
         symbols: [
           { sym: '\\langle\\phi|\\psi\\rangle = (\\langle\\phi|\\psi\\rangle)^2', reads: '“overlap equals overlap squared”', meaning: 'If $x = x^2$, then $x(x-1)=0$, forcing $x=0$ (orthogonal) or $x=1$ (identical). Any in-between overlap like $1/\\sqrt{2}$ gives a contradiction!' },
         ],
@@ -386,7 +386,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
       steps: [
         {
           label: 'Step 1 — Assume it factors and hit a contradiction',
-          detail: 'Suppose $|\\Phi^+\\rangle = (a|0\\rangle + b|1\\rangle)\\otimes(c|0\\rangle + d|1\\rangle) = ac|00\\rangle + ad|01\\rangle + bc|10\\rangle + bd|11\\rangle$. Matching $|\\Phi^+\\rangle$ requires $ac = 1/\\sqrt{2}$ and $bd = 1/\\sqrt{2}$, so $a,b,c,d$ must ALL be non-zero—which makes $ad \\ne 0$, contradicting the $0$ coefficient of $|01\\rangle$! Hence entangled.',
+          detail: 'Suppose $|\\Phi^+\\rangle = (a|0\\rangle + b|1\\rangle)\\otimes(c|0\\rangle + d|1\\rangle) = ac|00\\rangle + ad|01\\rangle + bc|10\\rangle + bd|11\\rangle$. Matching $|\\Phi^+\\rangle$ requires $ac = 1/\\sqrt{2}$ and $bd = 1/\\sqrt{2}$, so $a,b,c,d$ must ALL be non-zero—which makes $ad \\ne 0$, contradicting the 0 coefficient of $|01\\rangle$! Hence entangled.',
         },
         {
           label: 'Step 2 — Write the outer product |Φ⁺⟩⟨Φ⁺|',
@@ -420,15 +420,15 @@ export const QUANTUM_BRIDGES_PART_1 = {
     sectionGuides: [
       {
         plainEnglish:
-          'To test hidden pre-planned strategies, Alice chooses between two measurement settings ($a$ or $a\'$) and Bob chooses between ($b$ or $b\'$), recording $+1$ or $-1$. If their outcomes were secretly pre-written as definite numbers $A, A\', B, B\' \\in \\{-1, +1\\}$, then elementary algebra guarantees $A(B - B\') + A\'(B + B\')$ can NEVER exceed $2$!',
+          'To test hidden pre-planned strategies, Alice chooses between two measurement settings ($a$ or $a\'$) and Bob chooses between ($b$ or $b\'$), recording +1 or -1. If their outcomes were secretly pre-written as definite numbers $A, A\', B, B\' \\in \\{-1, +1\\}$, then elementary algebra guarantees $A(B - B\') + A\'(B + B\')$ can NEVER exceed 2!',
         symbols: [
-          { sym: 'E(a, b)', reads: '“correlation between settings a and b”', meaning: 'Average value of $(\\text{Alice’s } \\pm 1) \\times (\\text{Bob’s } \\pm 1)$. Equals $+1$ if they always agree, $-1$ if they always disagree, $0$ if uncorrelated.' },
+          { sym: 'E(a, b)', reads: '“correlation between settings a and b”', meaning: 'Average value of $(\\text{Alice\'s } \\pm 1) \\times (\\text{Bob\'s } \\pm 1)$. Equals $+1$ if they always agree, $-1$ if they always disagree, 0 if uncorrelated.' },
           { sym: 'S \\le 2', reads: '“Bell–CHSH classical ceiling”', meaning: 'The absolute speed limit for ANY local hidden-variable theory (no matter how clever the pre-agreed strategy is).' },
         ],
       },
       {
         plainEnglish:
-          'When Alice and Bob share $|\\Phi^+\\rangle$ and tilt their polarizers at $22.5°$ ($\\pi/8$) intervals relative to each other, the quantum correlation between two axes at angle $\\theta$ is $E = \\cos(2\\theta)$ (or $\\cos\\theta$ on the Bloch sphere). Three of the four pairs sit at $45°$ apart ($\\cos 45° = +\\frac{1}{\\sqrt{2}}$), while the fourth sits at $135°$ ($\\cos 135° = -\\frac{1}{\\sqrt{2}}$)—stacking all four terms constructively!',
+          'When Alice and Bob share $|\\Phi^+\\rangle$ and tilt their polarizers at 22.5° ($\\pi/8$) intervals relative to each other, the quantum correlation between two axes at angle $\\theta$ is $E = \\cos(2\\theta)$ (or $\\cos\\theta$ on the Bloch sphere). Three of the four pairs sit at 45° apart ($\\cos 45^\\circ = +\\frac{1}{\\sqrt{2}}$), while the fourth sits at 135° ($\\cos 135^\\circ = -\\frac{1}{\\sqrt{2}}$)—stacking all four terms constructively!',
         symbols: [
           { sym: '2\\sqrt{2} \\approx 2.8284', reads: '“Tsirelson’s bound”', meaning: 'The maximum CHSH score allowed by quantum mechanics: $3 \\times \\frac{1}{\\sqrt{2}} - (-\\frac{1}{\\sqrt{2}}) = \\frac{4}{\\sqrt{2}} = 2\\sqrt{2}$.' },
         ],
@@ -445,11 +445,11 @@ export const QUANTUM_BRIDGES_PART_1 = {
         },
         {
           label: 'Step 2 — Test the two cases for B and B\'',
-          detail: 'Since $B, B\' \\in \\{-1, +1\\}$, either $B = B\'$ (making $B - B\' = 0$ and $|B + B\'| = 2$) OR $B = -B\'$ (making $|B - B\'| = 2$ and $B + B\' = 0$). In EVERY single trial, one term is $0$ and the other is $\\pm 2$!',
+          detail: 'Since $B, B\' \\in \\{-1, +1\\}$, either $B = B\'$ (making $B - B\' = 0$ and $|B + B\'| = 2$) OR $B = -B\'$ (making $|B - B\'| = 2$ and $B + B\' = 0$). In EVERY single trial, one term is 0 and the other is $\\pm 2$!',
         },
         {
           label: 'Step 3 — Compare against Quantum angles',
-          detail: 'Choose Bloch angles: Alice uses $0°$ ($Z$) and $90°$ ($X$); Bob uses $45°$ and $135°$. Quantum correlations $E = \\cos(\\theta_A - \\theta_B)$ give $E(a,b)=+\\frac{1}{\\sqrt{2}}$, $E(a,b\')=-\\frac{1}{\\sqrt{2}}$, $E(a\',b)=+\\frac{1}{\\sqrt{2}}$, and $E(a\',b\')=+\\frac{1}{\\sqrt{2}}$, yielding $|\\frac{1}{\\sqrt{2}} - (-\\frac{1}{\\sqrt{2}}) + \\frac{1}{\\sqrt{2}} + \\frac{1}{\\sqrt{2}}| = 2\\sqrt{2} \\approx 2.828 > 2$!',
+          detail: 'Choose Bloch angles: Alice uses 0° ($Z$) and 90° ($X$); Bob uses 45° and 135°. Quantum correlations $E = \\cos(\\theta_A - \\theta_B)$ give $E(a,b)=+\\frac{1}{\\sqrt{2}}$, $E(a,b\')=-\\frac{1}{\\sqrt{2}}$, $E(a\',b)=+\\frac{1}{\\sqrt{2}}$, and $E(a\',b\')=+\\frac{1}{\\sqrt{2}}$, yielding $|\\frac{1}{\\sqrt{2}} - (-\\frac{1}{\\sqrt{2}}) + \\frac{1}{\\sqrt{2}} + \\frac{1}{\\sqrt{2}}| = 2\\sqrt{2} \\approx 2.828 > 2$!',
         },
       ],
       takeaway:
@@ -485,7 +485,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
         plainEnglish:
           'This big 4-term identity looks intimidating, but it’s just **regrouping algebra** (like factoring $ax + ay + bx + by$)! Before any gate runs, the 3-qubit state $|\\psi\\rangle_0|\\Phi^+\\rangle_{12}$ can be rewritten so Alice’s two qubits (`0,1`) are grouped into the four Bell states. Look at what sits beside each Bell state on Bob’s qubit (`2`): it’s ALWAYS a slightly scrambled copy of $\\alpha|0\\rangle + \\beta|1\\rangle$!',
         symbols: [
-          { sym: '|\\psi\\rangle_0 |\\Phi^+\\rangle_{12}', reads: '“unknown qubit 0 alongside Bell pair on 1 and 2”', meaning: 'Alice holds qubits $0$ and $1$; Bob holds qubit $2$ far away.' },
+          { sym: '|\\psi\\rangle_0 |\\Phi^+\\rangle_{12}', reads: '“unknown qubit 0 alongside Bell pair on 1 and 2”', meaning: 'Alice holds qubits 0 and 1; Bob holds qubit 2 far away.' },
           { sym: '\\alpha|1\\rangle + \\beta|0\\rangle', reads: '“bit-flipped ψ”', meaning: 'Literally $X|\\psi\\rangle$! If Alice gets Bell outcome $|\\Psi^+\\rangle$, Bob just applies $X$ to undo it and gets exact $|\\psi\\rangle$.' },
         ],
       },
@@ -493,7 +493,7 @@ export const QUANTUM_BRIDGES_PART_1 = {
     workedExample: {
       title: 'Tracing Bob’s Recovery Table for Teleportation',
       setup:
-        'Alice wants to teleport $|\\psi\\rangle = 0.6|0\\rangle + 0.8i|1\\rangle$ without even knowing the numbers $0.6$ and $0.8i$!',
+        'Alice wants to teleport $|\\psi\\rangle = 0.6|0\\rangle + 0.8i|1\\rangle$ without even knowing the numbers 0.6 and $0.8i$!',
       steps: [
         {
           label: 'Step 1 — Alice runs CNOT(0→1) then H(0) and measures',

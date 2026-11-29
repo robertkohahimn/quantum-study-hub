@@ -11,7 +11,7 @@ import {
 } from '../../data/roboticsReferenceData';
 import { CURRICULUM_TRACKS, getAnyChapterById } from '../../data/curriculum';
 import { ROBOTICS_TRACKS } from '../../data/roboticsCurriculum';
-import { MathBlock } from '../MathFormula';
+import { MathBlock, RichText } from '../MathFormula';
 
 export default function ReferenceCompendium({
   domain = 'quantum',
@@ -162,7 +162,7 @@ export default function ReferenceCompendium({
             </div>
 
             <p style={{ fontSize: '0.96rem', lineHeight: 1.7, color: 'var(--ink-secondary)', marginBottom: '1.35rem' }}>
-              {selectedOp.notes}
+              <RichText text={selectedOp.notes} />
             </p>
 
             <div className="readout-grid">
@@ -171,13 +171,13 @@ export default function ReferenceCompendium({
                   {isRobotics ? 'Mathematical Structure' : 'Eigenvalues'}
                 </div>
                 <div className="readout-cell-value" style={{ fontSize: '0.88rem' }}>
-                  {selectedOp.eigenvalues}
+                  <RichText text={selectedOp.eigenvalues} />
                 </div>
               </div>
               <div className="readout-cell">
                 <div className="readout-cell-label">Key Identities</div>
                 <div className="readout-cell-value" style={{ fontSize: '0.84rem', fontWeight: 500 }}>
-                  {selectedOp.identities.join('  ·  ')}
+                  <RichText text={selectedOp.identities.join('  ·  ')} />
                 </div>
               </div>
             </div>
@@ -206,7 +206,9 @@ export default function ReferenceCompendium({
               <div key={item.term} className="glossary-card">
                 <div className="glossary-cat">{item.category}</div>
                 <div className="glossary-term">{item.term}</div>
-                <div className="glossary-def">{item.definition}</div>
+                <div className="glossary-def">
+                  <RichText text={item.definition} />
+                </div>
               </div>
             ))}
           </div>

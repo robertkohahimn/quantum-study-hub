@@ -18,7 +18,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
     sectionGuides: [
       {
         plainEnglish:
-          'How does kicking a minus sign backward actually work? Think of an eigenvector: $X|{-}\\rangle = -|{-}\\rangle$ (flipping $|{-}\\rangle$ just multiplies it by $-1$). When the oracle XORs `f(x)` into the target qubit, if `f(x) = 0` it does nothing ($\\times +1$), and if `f(x) = 1` it applies $X$ ($\\times -1$). Since a scalar $(-1)$ can float anywhere in a tensor product, it attaches directly to $|x\\rangle$!',
+          'How does kicking a minus sign backward actually work? Think of an eigenvector: $X|{-}\\rangle = -|{-}\\rangle$ (flipping $|{-}\\rangle$ just multiplies it by -1). When the oracle XORs `f(x)` into the target qubit, if `f(x) = 0` it does nothing ($\\times +1$), and if `f(x) = 1` it applies $X$ ($\\times -1$). Since a scalar $(-1)$ can float anywhere in a tensor product, it attaches directly to $|x\\rangle$!',
         symbols: [
           { sym: 'U_f', reads: '“the reversible oracle for f”', meaning: 'A quantum subroutine implementing $|x\\rangle|y\\rangle \\mapsto |x\\rangle|y \\oplus f(x)\\rangle$ (reversible because XORing twice undoes itself).' },
           { sym: '(-1)^{f(x)}', reads: '“phase factor: +1 if f(x)=0, −1 if f(x)=1”', meaning: 'Encodes the classical bit `f(x)` as a quantum phase sign right on the $|x\\rangle$ branch.' },
@@ -26,7 +26,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
       },
       {
         plainEnglish:
-          'Once every input $|x\\rangle$ carries its sign $(-1)^{f(x)}$, the final Hadamard layer $H^{\\otimes n}$ simply **averages all those $+1$ and $-1$ signs together** into the amplitude of the all-zeros state $|00\\cdots 0\\rangle$! If every sign matched (constant), the average is $\\pm 1$ ($100\\%$ chance of measuring `00...0`). If half were $+1$ and half were $-1$ (balanced), they cancel completely to $0$ ($0\\%$ chance of measuring `00...0`)!',
+          'Once every input $|x\\rangle$ carries its sign $(-1)^{f(x)}$, the final Hadamard layer $H^{\\otimes n}$ simply **averages all those +1 and -1 signs together** into the amplitude of the all-zeros state $|00\\cdots 0\\rangle$! If every sign matched (constant), the average is $\\pm 1$ (100% chance of measuring `00...0`). If half were +1 and half were -1 (balanced), they cancel completely to 0 (0% chance of measuring `00...0`)!',
         symbols: [
           { sym: '\\alpha_{0^n}', reads: '“amplitude of measuring all zeros”', meaning: 'Literally the arithmetic mean of $(-1)^{f(x)}$ over all $2^n$ inputs.' },
           { sym: 'H^{\\otimes n}', reads: '“Hadamard on all n qubits”', meaning: 'First creates a uniform superposition of all $2^n$ inputs; at the end, interferes them together.' },
@@ -40,15 +40,15 @@ export const QUANTUM_BRIDGES_PART_2 = {
       steps: [
         {
           label: 'Step 1 — Prepare uniform superposition of all 4 inputs',
-          detail: 'Apply $H \\otimes H$ to $|00\\rangle$: $|\\psi_1\\rangle = \\frac{1}{2}(|00\\rangle + |01\\rangle + |10\\rangle + |11\\rangle)$. (Each branch has amplitude $+0.5$.)',
+          detail: 'Apply $H \\otimes H$ to $|00\\rangle$: $|\\psi_1\\rangle = \\frac{1}{2}(|00\\rangle + |01\\rangle + |10\\rangle + |11\\rangle)$. (Each branch has amplitude +0.5.)',
         },
         {
           label: 'Step 2 — Run the oracle with |−⟩ ancilla (Phase Kickback)',
-          detail: 'Inputs where $f=1$ (`10` and `11`) get multiplied by $-1$: $|\\psi_2\\rangle = \\frac{1}{2}(+|00\\rangle + |01\\rangle - |10\\rangle - |11\\rangle)$.',
+          detail: 'Inputs where $f=1$ (`10` and `11`) get multiplied by -1: $|\\psi_2\\rangle = \\frac{1}{2}(+|00\\rangle + |01\\rangle - |10\\rangle - |11\\rangle)$.',
         },
         {
           label: 'Step 3 — Compute the final amplitude of |00⟩ after H ⊗ H',
-          detail: 'The $|00\\rangle$ slot averages all four signs: $\\alpha_{00} = \\frac{1}{4}(+1 + 1 - 1 - 1) = 0$! So $P(00) = 0\\%$ (actually all probability lands on $|10\\rangle$!). Seeing ANYTHING other than `00` proves with $100\\%$ certainty that $f$ is balanced—in ONE single query!',
+          detail: 'The $|00\\rangle$ slot averages all four signs: $\\alpha_{00} = \\frac{1}{4}(+1 + 1 - 1 - 1) = 0$! So $P(00) = 0\\%$ (actually all probability lands on $|10\\rangle$!). Seeing ANYTHING other than `00` proves with 100% certainty that $f$ is balanced—in ONE single query!',
         },
       ],
       takeaway:
@@ -77,15 +77,15 @@ export const QUANTUM_BRIDGES_PART_2 = {
           'Geometrically, flipping across one line (the unmarked axis) and then flipping across a second line (the uniform state $|s\\rangle$) is ALWAYS a pure rotation in 2D by TWICE the angle between the two lines! That’s why the state marches steadily toward the answer $|\\omega\\rangle$ by angle $2\\theta$ every iteration.',
         symbols: [
           { sym: '|\\omega\\rangle', reads: '“ket omega (the marked solution)”', meaning: 'The hidden winning bitstring we are searching for.' },
-          { sym: 'O_\\omega = I - 2|\\omega\\rangle\\langle\\omega|', reads: '“the Phase Oracle”', meaning: 'Multiplies $|\\omega\\rangle$ by $-1$ and leaves every other basis state untouched.' },
+          { sym: 'O_\\omega = I - 2|\\omega\\rangle\\langle\\omega|', reads: '“the Phase Oracle”', meaning: 'Multiplies $|\\omega\\rangle$ by -1 and leaves every other basis state untouched.' },
           { sym: 'D = 2|s\\rangle\\langle s| - I', reads: '“the Diffusion operator”', meaning: 'Reflects every amplitude $\\alpha_x$ across the mean amplitude $\\mu$: $\\alpha_x \\mapsto 2\\mu - \\alpha_x$.' },
         ],
       },
       {
         plainEnglish:
-          'Because each iteration rotates by a tiny fixed step $2\\theta \\approx 2/\\sqrt{N}$, how many steps does it take to rotate $90°$ ($\\pi/2$ radians) straight onto the solution? Just $\\frac{\\pi/2}{2/\\sqrt{N}} = \\frac{\\pi}{4}\\sqrt{N}$! Stop right there—if you keep rotating, you overshoot past $90°$ and accuracy DROPS!',
+          'Because each iteration rotates by a tiny fixed step $2\\theta \\approx 2/\\sqrt{N}$, how many steps does it take to rotate 90° ($\\pi/2$ radians) straight onto the solution? Just $\\frac{\\pi/2}{2/\\sqrt{N}} = \\frac{\\pi}{4}\\sqrt{N}$! Stop right there—if you keep rotating, you overshoot past 90° and accuracy DROPS!',
         symbols: [
-          { sym: 'k_{\\text{opt}} = \\lfloor \\frac{\\pi}{4}\\sqrt{N} \\rfloor', reads: '“optimal Grover iteration count”', meaning: 'For $N=4$: $1$ step. For $N=16$: $3$ steps. For $N=10^6$: $785$ steps.' },
+          { sym: 'k_{\\text{opt}} = \\lfloor \\frac{\\pi}{4}\\sqrt{N} \\rfloor', reads: '“optimal Grover iteration count”', meaning: 'For $N=4$: 1 step. For $N=16$: 3 steps. For $N=10^6$: 785 steps.' },
         ],
       },
     ],
@@ -99,16 +99,16 @@ export const QUANTUM_BRIDGES_PART_2 = {
           detail: 'Uniform superposition: $[+0.5,\\; +0.5,\\; +0.5,\\; +0.5]$. Every item currently has probability $0.5^2 = 25\\%$.',
         },
         {
-          label: 'Step 2 — Oracle O_ω flips the sign of `10`',
-          detail: 'Amplitudes become $[+0.5,\\; +0.5,\\; -0.5,\\; +0.5]$. Notice the average (mean) amplitude drops from $0.5$ to $\\mu = \\frac{0.5 + 0.5 - 0.5 + 0.5}{4} = +0.25$.',
+          label: 'Step 2 — Oracle $O_\\omega$ flips the sign of `10`',
+          detail: 'Amplitudes become $[+0.5,\\; +0.5,\\; -0.5,\\; +0.5]$. Notice the average (mean) amplitude drops from 0.5 to $\\mu = \\frac{0.5 + 0.5 - 0.5 + 0.5}{4} = +0.25$.',
         },
         {
           label: 'Step 3 — Diffusion reflects every number across μ = 0.25 (new = 2μ − old = 0.5 − old)',
-          detail: 'Each wrong item (`+0.5`) becomes $0.5 - 0.5 = 0$! The secret item (`-0.5`) becomes $0.5 - (-0.5) = +1.0$! Final state: $[0,\\; 0,\\; 1.0,\\; 0]$ — $100\\%$ exact hit on `10` in a SINGLE query!',
+          detail: 'Each wrong item (`+0.5`) becomes $0.5 - 0.5 = 0$! The secret item (`-0.5`) becomes $0.5 - (-0.5) = +1.0$! Final state: $[0,\\; 0,\\; 1.0,\\; 0]$ — 100% exact hit on `10` in a SINGLE query!',
         },
       ],
       takeaway:
-        'The “inversion about the mean” formula `2μ - α` turns a tiny sign flip into a $100\\%$ probability spike—no black magic, just 4th-grade subtraction!',
+        'The “inversion about the mean” formula `2μ - α` turns a tiny sign flip into a 100% probability spike—no black magic, just 4th-grade subtraction!',
     },
     misconception: {
       myth: '“Wait—if the Oracle knows which state $|\\omega\\rangle$ to flip, don’t we already know the answer?”',
@@ -132,7 +132,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
         plainEnglish:
           'Ignore the giant summation for a second and look at the right-hand side of the QFT formula! Each qubit ends up in a simple equatorial state $\\frac{1}{\\sqrt{2}}(|0\\rangle + e^{2\\pi i (\\text{binary fraction})}|1\\rangle)$—meaning the QFT output of any single basis string $|x\\rangle$ is NOT even entangled! That factorization is why a circuit with only $n$ Hadamards and $\\sim n^2/2$ controlled-phase gates builds the entire $2^n \\times 2^n$ DFT matrix.',
         symbols: [
-          { sym: '0.x_1 x_2 \\cdots x_n', reads: '“binary fraction”', meaning: 'Base-2 decimal: $0.101_2 = \\frac{1}{2} + \\frac{0}{4} + \\frac{1}{8} = 0.625$. Tells you what fraction of a full $360°$ turn that qubit’s clock hand sits at.' },
+          { sym: '0.x_1 x_2 \\cdots x_n', reads: '“binary fraction”', meaning: 'Base-2 decimal: $0.101_2 = \\frac{1}{2} + \\frac{0}{4} + \\frac{1}{8} = 0.625$. Tells you what fraction of a full 360° turn that qubit’s clock hand sits at.' },
           { sym: 'e^{2\\pi i x k / 2^n}', reads: '“DFT root of unity”', meaning: 'Exact same complex sinusoid entry $\\omega^{xk}$ as in NumPy’s `np.fft.fft`!' },
         ],
       },
@@ -160,7 +160,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
         },
         {
           label: 'Step 3 — Apply inverse QFT† and measure',
-          detail: 'Since $\\text{QFT}^\\dagger(\\text{QFT}|001\\rangle) = |001\\rangle$, measuring the 3 qubits returns `001` with $100\\%$ probability! Dividing by $2^3 = 8$ gives $\\varphi = 1/8 = 0.125$—exact!',
+          detail: 'Since $\\text{QFT}^\\dagger(\\text{QFT}|001\\rangle) = |001\\rangle$, measuring the 3 qubits returns `001` with 100% probability! Dividing by $2^3 = 8$ gives $\\varphi = 1/8 = 0.125$—exact!',
         },
       ],
       takeaway:
@@ -194,7 +194,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
       },
       {
         plainEnglish:
-          'How does the quantum computer find $r$? Define the unitary $U_a|y\\rangle = |a \\cdot y \\bmod N\\rangle$. Because multiplying by $a$ loops back to $1$ after $r$ steps, its eigenstates $|u_s\\rangle$ have eigenvalues $e^{2\\pi i (s/r)}$—their phases are literally fractions $s/r$! Even better, you DON’T need to construct $|u_s\\rangle$—because the super-easy state $|1\\rangle$ is automatically an equal sum of all $r$ eigenstates $|u_s\\rangle$, so running QPE on $|1\\rangle$ returns a random fraction $s/r$, and **continued fractions** pulls out the denominator $r$!',
+          'How does the quantum computer find $r$? Define the unitary $U_a|y\\rangle = |a \\cdot y \\bmod N\\rangle$. Because multiplying by $a$ loops back to 1 after $r$ steps, its eigenstates $|u_s\\rangle$ have eigenvalues $e^{2\\pi i (s/r)}$—their phases are literally fractions $s/r$! Even better, you DON’T need to construct $|u_s\\rangle$—because the super-easy state $|1\\rangle$ is automatically an equal sum of all $r$ eigenstates $|u_s\\rangle$, so running QPE on $|1\\rangle$ returns a random fraction $s/r$, and **continued fractions** pulls out the denominator $r$!',
         symbols: [
           { sym: 'U_a', reads: '“modular multiplication unitary”', meaning: 'Multiplies the register by $a \\bmod N$. Repeated squaring ($a^{2^k} \\bmod N$) builds $U_a^{2^k}$ efficiently in $O(n^3)$ gates.' },
           { sym: 's / r', reads: '“measured rational phase”', meaning: 'QPE spits out a decimal close to $s/r$ for a random $s \\in \\{0, \\dots, r-1\\}$; classical continued-fraction expansion extracts $r$.' },
@@ -207,7 +207,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
         'Let’s factor $N = 15$ by picking random base $a = 7$ (note $\\gcd(7, 15) = 1$).',
       steps: [
         {
-          label: 'Step 1 — Inspect the periodic modular sequence 7^k mod 15',
+          label: 'Step 1 — Inspect the periodic modular sequence $7^k \\bmod 15$',
           detail: '$7^0 = 1$, $7^1 = 7$, $7^2 = 49 \\equiv 4$, $7^3 = 28 \\equiv 13$, $7^4 = 91 \\equiv 1$! The sequence repeats `1, 7, 4, 13, 1, 7, 4, 13...` with hidden period $r = 4$.',
         },
         {
@@ -242,7 +242,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
     sectionGuides: [
       {
         plainEnglish:
-          'How do you model a noisy channel that randomly applies an error (say, a $10\\%$ chance of a bit flip $X$ and a $90\\%$ chance of doing nothing $I$)? You write it as a weighted sum of matrices $E_k \\rho E_k^\\dagger$ called **Kraus operators**! Think of it as the quantum generalization of a Markov transition matrix.',
+          'How do you model a noisy channel that randomly applies an error (say, a 10% chance of a bit flip $X$ and a 90% chance of doing nothing $I$)? You write it as a weighted sum of matrices $E_k \\rho E_k^\\dagger$ called **Kraus operators**! Think of it as the quantum generalization of a Markov transition matrix.',
         symbols: [
           { sym: '\\rho = \\sum_i p_i |\\psi_i\\rangle\\langle\\psi_i|', reads: '“rho (density operator)”', meaning: 'Statistical mixture of states $|\\psi_i\\rangle$ with classical probabilities $p_i$. Always satisfies $\\mathrm{Tr}(\\rho) = 1$.' },
           { sym: '\\mathcal{E}(\\rho) = \\sum_k E_k \\rho E_k^\\dagger', reads: '“Kraus channel map”', meaning: 'Applies every possible noise outcome $E_k$ and adds them up, preserving total probability since $\\sum_k E_k^\\dagger E_k = I$.' },
@@ -250,7 +250,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
       },
       {
         plainEnglish:
-          'Look at the two decay clocks inside $\\rho(t)$: the bottom-right population $\\rho_{11}$ decays exponentially to $0$ on timescale **$T_1$** (energy relaxation: excited state $|1\\rangle$ leaks a photon and drops to ground state $|0\\rangle$). Meanwhile, the off-diagonal coherence $\\rho_{01}$ decays on timescale **$T_2 \\le 2T_1$** (dephasing: random frequency jitter washes out relative phase!).',
+          'Look at the two decay clocks inside $\\rho(t)$: the bottom-right population $\\rho_{11}$ decays exponentially to 0 on timescale **$T_1$** (energy relaxation: excited state $|1\\rangle$ leaks a photon and drops to ground state $|0\\rangle$). Meanwhile, the off-diagonal coherence $\\rho_{01}$ decays on timescale **$T_2 \\le 2T_1$** (dephasing: random frequency jitter washes out relative phase!).',
         symbols: [
           { sym: 'T_1', reads: '“energy relaxation time”', meaning: 'How long a $|1\\rangle$ qubit survives before spontaneously decaying to $|0\\rangle$.' },
           { sym: 'T_2', reads: '“dephasing / coherence time”', meaning: 'How long a superposition like $|+\\rangle$ remembers its relative phase before turning into a classical 50/50 coin.' },
@@ -268,7 +268,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
         },
         {
           label: 'Step 2 — Wait t = T₂ (off-diagonals shrink by e⁻¹ ≈ 0.368)',
-          detail: '$\\rho(T_2) \\approx \\begin{pmatrix} 0.5 & 0.184 \\\\ 0.184 & 0.5 \\end{pmatrix}$. Measuring in $Z$ still gives 50/50, but measuring in $X$ now gives $|+\\rangle$ only $\\frac{1 + 0.368}{2} = 68.4\\%$ of the time instead of $100\\%$!',
+          detail: '$\\rho(T_2) \\approx \\begin{pmatrix} 0.5 & 0.184 \\\\ 0.184 & 0.5 \\end{pmatrix}$. Measuring in $Z$ still gives 50/50, but measuring in $X$ now gives $|+\\rangle$ only $\\frac{1 + 0.368}{2} = 68.4\\%$ of the time instead of 100%!',
         },
         {
           label: 'Step 3 — Wait t ≫ T₂ (complete decoherence)',
@@ -281,7 +281,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
     misconception: {
       myth: '“If a qubit has $T_2 = 100\\,\\mu\\text{s}$, then it works flawlessly for $100\\,\\mu\\text{s}$ and suddenly dies at $100\\,\\mu\\text{s}$.”',
       reality:
-        'False! Decay is exponential ($e^{-t/T_2}$), meaning errors start IMMEDIATELY at $t > 0$. To achieve $99.9\\%$ gate fidelity ($0.1\\%$ error), each gate must finish roughly $1{,}000\\times$ faster than $T_2$!',
+        'False! Decay is exponential ($e^{-t/T_2}$), meaning errors start IMMEDIATELY at $t > 0$. To achieve 99.9% gate fidelity (0.1% error), each gate must finish roughly $1{,}000\\times$ faster than $T_2$!',
     },
   },
 
@@ -317,11 +317,11 @@ export const QUANTUM_BRIDGES_PART_2 = {
         'Compare a typical Superconducting Transmon ($T_2 \\approx 200\\,\\mu\\text{s}$, 2-qubit gate $t_g = 40\\,\\text{ns}$) vs. a Trapped Ion ($T_2 \\approx 1\\,\\text{s}$, 2-qubit gate $t_g = 100\\,\\mu\\text{s}$).',
       steps: [
         {
-          label: 'Step 1 — Compute Transmon coherence-to-gate ratio (T₂ / t_g)',
+          label: 'Step 1 — Compute Transmon coherence-to-gate ratio ($T_2 / t_g$)',
           detail: '$\\frac{200\\,\\mu\\text{s}}{0.04\\,\\mu\\text{s}} = 5{,}000$ sequential two-qubit gates before one $T_2$ decay constant—and it runs 25 million gates per second!',
         },
         {
-          label: 'Step 2 — Compute Trapped Ion ratio (T₂ / t_g)',
+          label: 'Step 2 — Compute Trapped Ion ratio ($T_2 / t_g$)',
           detail: '$\\frac{1{,}000{,}000\\,\\mu\\text{s}}{100\\,\\mu\\text{s}} = 10{,}000$ sequential two-qubit gates—longer memory and all-to-all connectivity, though ~2,500× slower wall-clock speed.',
         },
         {
@@ -335,7 +335,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
     misconception: {
       myth: '“Qubit count is the main metric for judging how powerful a quantum computer is.”',
       reality:
-        'False! 1,000 noisy qubits with $2\\%$ two-qubit gate error scramble into useless white noise after ~50 gates. Gate fidelity ($99.5\\%$ vs. $99.9\\%$), connectivity, and mid-circuit measurement speed matter far more than raw qubit count.',
+        'False! 1,000 noisy qubits with 2% two-qubit gate error scramble into useless white noise after ~50 gates. Gate fidelity (99.5% vs. 99.9%), connectivity, and mid-circuit measurement speed matter far more than raw qubit count.',
     },
   },
 
@@ -371,11 +371,11 @@ export const QUANTUM_BRIDGES_PART_2 = {
       steps: [
         {
           label: 'Step 1 — Compute the energy landscape E(θ) = ⟨ψ(θ)|Z|ψ(θ)⟩',
-          detail: '$E(\\theta) = (+1)\\cos^2(\\theta/2) + (-1)\\sin^2(\\theta/2) = \\cos\\theta$. Let’s start our classical optimizer at $\\theta = \\pi/3$ ($60°$), where $E = \\cos(60°) = +0.5$.',
+          detail: '$E(\\theta) = (+1)\\cos^2(\\theta/2) + (-1)\\sin^2(\\theta/2) = \\cos\\theta$. Let’s start our classical optimizer at $\\theta = \\pi/3$ (60°), where $E = \\cos(60^\\circ) = +0.5$.',
         },
         {
           label: 'Step 2 — Get the EXACT gradient using the Parameter-Shift Rule (no calculus needed on the QPU!)',
-          detail: '$\\frac{\\partial E}{\\partial \\theta} = \\frac{E(\\theta + \\pi/2) - E(\\theta - \\pi/2)}{2} = \\frac{\\cos(150°) - \\cos(-30°)}{2} = \\frac{-0.866 - 0.866}{2} = -0.866 = -\\sin(60°)$! Exact analytical derivative!',
+          detail: '$\\frac{\\partial E}{\\partial \\theta} = \\frac{E(\\theta + \\pi/2) - E(\\theta - \\pi/2)}{2} = \\frac{\\cos(150^\\circ) - \\cos(-30^\\circ)}{2} = \\frac{-0.866 - 0.866}{2} = -0.866 = -\\sin(60^\\circ)$! Exact analytical derivative!',
         },
         {
           label: 'Step 3 — Take a gradient descent step downhill',
@@ -405,18 +405,18 @@ export const QUANTUM_BRIDGES_PART_2 = {
     sectionGuides: [
       {
         plainEnglish:
-          'Look at the two parity checks $Z_0 Z_1$ and $Z_1 Z_2$ on the 3-qubit code $\\alpha|000\\rangle + \\beta|111\\rangle$. Notice that for BOTH $|000\\rangle$ and $|111\\rangle$, every pair of neighboring bits agrees—so both parity checks return $+1$! If a stray noise pulse flips Qubit 1 (`000 → 010`, `111 → 101`), suddenly BOTH checks return $-1$—pinpointing Qubit 1 while keeping $\\alpha$ and $\\beta$ completely intact!',
+          'Look at the two parity checks $Z_0 Z_1$ and $Z_1 Z_2$ on the 3-qubit code $\\alpha|000\\rangle + \\beta|111\\rangle$. Notice that for BOTH $|000\\rangle$ and $|111\\rangle$, every pair of neighboring bits agrees—so both parity checks return +1! If a stray noise pulse flips Qubit 1 (`000 → 010`, `111 → 101`), suddenly BOTH checks return -1—pinpointing Qubit 1 while keeping $\\alpha$ and $\\beta$ completely intact!',
         symbols: [
           { sym: '|0_L\\rangle, |1_L\\rangle', reads: '“logical zero and logical one”', meaning: 'Encoded basis states spread across multiple physical qubits.' },
-          { sym: 'Z_0 Z_1', reads: '“Z-parity check on qubits 0 and 1”', meaning: 'Returns $+1$ if Q0 and Q1 have the same bit (`00` or `11`), and $-1$ if they disagree (`01` or `10`).' },
+          { sym: 'Z_0 Z_1', reads: '“Z-parity check on qubits 0 and 1”', meaning: 'Returns +1 if Q0 and Q1 have the same bit (`00` or `11`), and -1 if they disagree (`01` or `10`).' },
         ],
       },
       {
         plainEnglish:
-          'Daniel Gottesman generalized this into the **Stabilizer Formalism**: instead of writing giant $2^n$-amplitude statevectors, you define a code space simply as the set of states left unchanged ($+1$ eigenvalue) by a list of commuting Pauli check operators $g \\in \\mathcal{S}$. The pattern of $+1 / -1$ check results is the **error syndrome**—a fingerprint telling the decoder which qubit broke!',
+          'Daniel Gottesman generalized this into the **Stabilizer Formalism**: instead of writing giant $2^n$-amplitude statevectors, you define a code space simply as the set of states left unchanged (+1 eigenvalue) by a list of commuting Pauli check operators $g \\in \\mathcal{S}$. The pattern of $+1 / -1$ check results is the **error syndrome**—a fingerprint telling the decoder which qubit broke!',
         symbols: [
-          { sym: '\\mathcal{S}', reads: '“the stabilizer group”', meaning: 'A set of commuting Pauli parity checks (e.g., $Z_0 Z_1, X_0 X_1 X_2 X_3$) that all equal $+1$ on valid encoded states.' },
-          { sym: '\\mathcal{C}', reads: '“the code subspace”', meaning: 'All valid logical quantum states that pass every check with $+1$.' },
+          { sym: '\\mathcal{S}', reads: '“the stabilizer group”', meaning: 'A set of commuting Pauli parity checks (e.g., $Z_0 Z_1, X_0 X_1 X_2 X_3$) that all equal +1 on valid encoded states.' },
+          { sym: '\\mathcal{C}', reads: '“the code subspace”', meaning: 'All valid logical quantum states that pass every check with +1.' },
         ],
       },
     ],
@@ -427,11 +427,11 @@ export const QUANTUM_BRIDGES_PART_2 = {
       steps: [
         {
           label: 'Step 1 — State after X₁ error hits Qubit 1',
-          detail: 'The corrupted state is $0.6|010\\rangle + 0.8|101\\rangle$. Notice the delicate amplitudes $0.6$ and $0.8$ are STILL alive inside!',
+          detail: 'The corrupted state is $0.6|010\\rangle + 0.8|101\\rangle$. Notice the delicate amplitudes 0.6 and 0.8 are STILL alive inside!',
         },
         {
           label: 'Step 2 — Measure the two parity stabilizers Z₀Z₁ and Z₁Z₂',
-          detail: 'Check $Z_0 Z_1$ on both branches (`01` and `10`): they disagree $\\implies$ result is $-1$! Check $Z_1 Z_2$ on both branches (`10` and `01`): they disagree $\\implies$ result is $-1$! Crucially, BOTH branches gave the exact same syndrome `(-1, -1)`, so superposition NEVER collapsed!',
+          detail: 'Check $Z_0 Z_1$ on both branches (`01` and `10`): they disagree $\\implies$ result is -1! Check $Z_1 Z_2$ on both branches (`10` and `01`): they disagree $\\implies$ result is -1! Crucially, BOTH branches gave the exact same syndrome `(-1, -1)`, so superposition NEVER collapsed!',
         },
         {
           label: 'Step 3 — Look up syndrome (-1, -1) and recover',
@@ -477,7 +477,7 @@ export const QUANTUM_BRIDGES_PART_2 = {
     workedExample: {
       title: 'How Big a Surface Code Patch Does It Take to Reach 10⁻¹² Logical Error?',
       setup:
-        'Suppose your quantum chip achieves physical gate error $p = 0.1\\%$ ($0.001$), which is $10\\times$ below the Surface Code threshold $p_{\\text{th}} = 1\\%$ ($0.01$). So $p / p_{\\text{th}} = 0.1$.',
+        'Suppose your quantum chip achieves physical gate error $p = 0.1\\%$ (0.001), which is $10\\times$ below the Surface Code threshold $p_{\\text{th}} = 1\\%$ (0.01). So $p / p_{\\text{th}} = 0.1$.',
       steps: [
         {
           label: 'Step 1 — Try a small distance d = 3 patch (17 physical qubits)',

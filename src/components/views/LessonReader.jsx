@@ -250,7 +250,9 @@ export default function LessonReader({
             </div>
 
             <h1 className="chapter-h1">{chapter.title}</h1>
-            <p className="chapter-lead">{chapter.subtitle}</p>
+            <p className="chapter-lead">
+              <RichText text={chapter.subtitle} />
+            </p>
 
             <div className="chapter-meta-bar">
               <span>Depth: {chapter.difficulty}</span>
@@ -291,7 +293,7 @@ export default function LessonReader({
                   <span className="bridge-card-kicker">Before the Math · Intuition Bridge</span>
                   {chapterBridge.prereqAnchor && (
                     <span className="bridge-prereq-pill">
-                      Assumes: {chapterBridge.prereqAnchor}
+                      Assumes: <RichText text={chapterBridge.prereqAnchor} />
                     </span>
                   )}
                 </div>
@@ -390,7 +392,9 @@ export default function LessonReader({
             <section className="worked-example-card" aria-label="Worked Numerical Example">
               <div className="worked-example-header">
                 <div className="worked-example-kicker">Worked Example · Real Numbers, Step by Step</div>
-                <div className="worked-example-title">{chapterBridge.workedExample.title}</div>
+                <div className="worked-example-title">
+                  <RichText text={chapterBridge.workedExample.title} />
+                </div>
               </div>
               <div className="worked-example-body">
                 <p className="worked-example-setup">
@@ -493,7 +497,7 @@ export default function LessonReader({
                     <span className="mono" style={{ color: 'var(--vermilion)', marginRight: '0.5rem' }}>
                       Q{cIdx + 1}.
                     </span>
-                    {check.prompt}
+                    <RichText text={check.prompt} />
                     {isSolvedBefore && !answered && (
                       <span
                         className="mono"
@@ -524,7 +528,9 @@ export default function LessonReader({
                           <span className="option-letter">
                             {String.fromCharCode(65 + oIdx)}
                           </span>
-                          <span>{opt}</span>
+                          <span>
+                            <RichText text={opt} />
+                          </span>
                         </button>
                       );
                     })}
@@ -539,7 +545,7 @@ export default function LessonReader({
                       <strong style={{ color: 'var(--ink-primary)' }}>
                         {isCorrect ? 'Correct. ' : 'Not quite. '}
                       </strong>
-                      {check.explanation}
+                      <RichText text={check.explanation} />
                     </div>
                   )}
                 </div>
@@ -571,7 +577,7 @@ export default function LessonReader({
                           {open ? 'Answer' : `Recall Prompt ${idx + 1}`}
                         </div>
                         <div className="flashcard-text">
-                          {open ? card.back : card.front}
+                          <RichText text={open ? card.back : card.front} />
                         </div>
                       </div>
                       <div className="flashcard-hint">

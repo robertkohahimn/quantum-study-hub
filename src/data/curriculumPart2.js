@@ -51,28 +51,28 @@ export const TRACKS_PART_2 = [
         checks: [
           {
             id: 'q10-1',
-            prompt: 'Why is the ancilla qubit prepared in |−⟩ before calling the oracle U_f in Deutsch–Jozsa?',
+            prompt: 'Why is the ancilla qubit prepared in |−⟩ before calling the oracle $U_f$ in Deutsch–Jozsa?',
             options: [
               'To maximize entanglement between input and ancilla.',
-              'Because |−⟩ is an eigenstate of X with eigenvalue -1, converting f(x) into a phase (-1)^{f(x)}.',
+              'Because |−⟩ is an eigenstate of X with eigenvalue -1, converting $f(x)$ into a phase $(-1)^{f(x)}$.',
               'Because Hadamard gates only work on |−⟩.',
               'To reduce the circuit depth by half.',
             ],
             answerIndex: 1,
-            explanation: 'Since X|−⟩ = -|−⟩, XORing f(x) into |−⟩ multiplies the term by (-1)^{f(x)} without entangling the ancilla.',
+            explanation: 'Since X|−⟩ = -|−⟩, XORing f(x) into |−⟩ multiplies the term by $(-1)^{f(x)}$ without entangling the ancilla.',
           },
           {
             id: 'q10-2',
             prompt: 'After running Deutsch–Jozsa on a balanced function, what is the probability of measuring |00...0⟩ on the query register?',
-            options: ['0', '1/2', '1/2^n', '1'],
+            options: ['0', '1/2', '$1/2^n$', '1'],
             answerIndex: 0,
             explanation: 'For any balanced function, equal numbers of +1 and -1 phases cancel identically, making the amplitude of |0...0⟩ strictly zero.',
           },
         ],
         flashcards: [
           {
-            front: 'Write the phase kickback action of U_f on |x⟩|−⟩.',
-            back: 'U_f(|x⟩|−⟩) = (-1)^{f(x)} |x⟩|−⟩.',
+            front: 'Write the phase kickback action of $U_f$ on $|x\\rangle|{-}\\rangle$.',
+            back: '$U_f(|x\\rangle|{-}\\rangle) = (-1)^{f(x)} |x\\rangle|{-}\\rangle$.',
           },
           {
             front: 'What problem does Bernstein–Vazirani solve in a single query?',
@@ -137,13 +137,13 @@ export const TRACKS_PART_2 = [
               'The search space doubles.',
             ],
             answerIndex: 1,
-            explanation: 'Grover’s operator is a periodic unitary rotation. At 2k_opt iterations, the angle approaches π, where sin²(π) = 0.',
+            explanation: 'Grover’s operator is a periodic unitary rotation. At $2k_{\\text{opt}}$ iterations, the angle approaches $\\pi$, where $\\sin^2(\\pi) = 0$.',
           },
         ],
         flashcards: [
           {
-            front: 'Write the two reflection operators that compose one Grover iteration G = D · O_ω.',
-            back: 'Oracle: O_ω = I - 2|ω⟩⟨ω|. Diffusion: D = 2|s⟩⟨s| - I = H^{⊗n}(2|0⟩⟨0| - I)H^{⊗n}.',
+            front: 'Write the two reflection operators that compose one Grover iteration $G = D \\cdot O_\\omega$.',
+            back: 'Oracle: $O_\\omega = I - 2|\\omega\\rangle\\langle\\omega|$. Diffusion: $D = 2|s\\rangle\\langle s| - I = H^{\\otimes n}(2|0\\rangle\\langle 0| - I)H^{\\otimes n}$.',
           },
           {
             front: 'What is the optimal number of Grover iterations for M marked items out of N?',
@@ -192,27 +192,27 @@ export const TRACKS_PART_2 = [
           {
             id: 'q12-1',
             prompt: 'How many 1- and 2-qubit gates are required to implement the exact n-qubit Quantum Fourier Transform?',
-            options: ['O(n)', 'O(n²)', 'O(2^n)', 'O(n 2^n)'],
+            options: ['$O(n)$', '$O(n^2)$', '$O(2^n)$', '$O(n 2^n)$'],
             answerIndex: 1,
             explanation: 'Each of the n qubits receives 1 Hadamard and up to n-1 controlled phase rotations, plus n/2 swaps, totaling n(n+1)/2 = O(n²) gates (and O(n log n) for approximate QFT).',
           },
           {
             id: 'q12-2',
-            prompt: 'In Quantum Phase Estimation, why do we apply controlled powers U^{2⁰}, U^{2¹}, ..., U^{2^{t-1}}?',
+            prompt: 'In Quantum Phase Estimation, why do we apply controlled powers $U^{2^0}, U^{2^1}, \\dots, U^{2^{t-1}}$?',
             options: [
               'To cancel decoherence errors.',
-              'To encode binary digits of φ into the Fourier basis state ∑ e^{2πi φ k}|k⟩ so QFT† reads out φ directly.',
+              'To encode binary digits of φ into the Fourier basis state $\\sum e^{2\\pi i \\varphi k}|k\\rangle$ so $\\mathrm{QFT}^\\dagger$ reads out $\\varphi$ directly.',
               'To prepare a Bell state between counting qubits.',
               'Because U cannot be applied once.',
             ],
             answerIndex: 1,
-            explanation: 'Controlled-U^{2^j} kicks back phase e^{2πi φ 2^j} onto counting qubit j, synthesizing the exact Fourier transform of the binary integer 2^t φ.',
+            explanation: 'Controlled-$U^{2^j}$ kicks back phase $e^{2\\pi i \\varphi 2^j}$ onto counting qubit $j$, synthesizing the exact Fourier transform of the binary integer $2^t \\varphi$.',
           },
         ],
         flashcards: [
           {
             front: 'What is the output of QFT|00...0⟩?',
-            back: 'The uniform superposition |+⟩^{⊗n} = (1/√2^n) ∑_k |k⟩, identical to applying H^{⊗n}.',
+            back: 'The uniform superposition $|+\\rangle^{\\otimes n} = \\frac{1}{\\sqrt{2^n}} \\sum_k |k\\rangle$, identical to applying $H^{\\otimes n}$.',
           },
           {
             front: 'How many counting qubits t does QPE need to estimate φ to m bits of accuracy with failure probability ≤ ε?',
@@ -251,7 +251,7 @@ export const TRACKS_PART_2 = [
             equation: '|u_s\\rangle = \\frac{1}{\\sqrt{r}} \\sum_{k=0}^{r-1} e^{-2\\pi i s k / r} |a^k \\bmod N\\rangle, \\qquad U_a|u_s\\rangle = e^{2\\pi i s / r}|u_s\\rangle',
             aside: {
               label: 'No Need to Know r First!',
-              text: 'Because (1/√r) ∑_{s=0}^{r-1} |u_s⟩ = |1⟩ identically, simply initializing the target register in |1⟩ puts the circuit into an equal superposition of ALL eigenstates |u_s⟩!',
+              text: 'Because $\\frac{1}{\\sqrt{r}} \\sum_{s=0}^{r-1} |u_s\\rangle = |1\\rangle$ identically, simply initializing the target register in $|1\\rangle$ puts the circuit into an equal superposition of ALL eigenstates $|u_s\\rangle$!',
             },
             paragraphsAfter: [
               'Running QPE on $U_a$ with target $|1\\rangle$ returns a $2n$-bit approximation to $s/r$ for a random $s$. Classical post-processing via the continued-fractions expansion recovers the exact denominator $r$ in polynomial time $O((\\log N)^3)$—delivering a super-polynomial speedup over the classical General Number Field Sieve.',
@@ -261,15 +261,15 @@ export const TRACKS_PART_2 = [
         checks: [
           {
             id: 'q13-1',
-            prompt: 'Why don’t we need to know the period r beforehand to prepare an eigenstate of U_a in Shor’s algorithm?',
+            prompt: 'Why don’t we need to know the period r beforehand to prepare an eigenstate of $U_a$ in Shor’s algorithm?',
             options: [
               'We guess r using Grover’s algorithm first.',
-              'The computational basis state |1⟩ is already an equal superposition of all r eigenstates |u_s⟩.',
+              'The computational basis state |1⟩ is already an equal superposition of all $r$ eigenstates $|u_s\\rangle$.',
               'QPE works on any random noise state.',
               'Modular multiplication has only one eigenstate.',
             ],
             answerIndex: 1,
-            explanation: 'Summing the Fourier eigenstates |u_s⟩ causes all k ≠ 0 terms to cancel, leaving (1/√r)∑_s |u_s⟩ = |1⟩. Measuring QPE therefore collapses onto a random s/r.',
+            explanation: 'Summing the Fourier eigenstates $|u_s\\rangle$ causes all $k \\ne 0$ terms to cancel, leaving $\\frac{1}{\\sqrt{r}}\\sum_s |u_s\\rangle = |1\\rangle$. Measuring QPE therefore collapses onto a random s/r.',
           },
           {
             id: 'q13-2',
@@ -282,7 +282,7 @@ export const TRACKS_PART_2 = [
         flashcards: [
           {
             front: 'What is the overall asymptotic gate complexity of Shor’s factoring algorithm for an n-bit integer?',
-            back: 'O(n³) (or O(n² log n log log n) using fast multiplication), compared to sub-exponential exp(O(n^{1/3} log^{2/3} n)) classically.',
+            back: 'O(n³) (or O(n² log n log log n) using fast multiplication), compared to sub-exponential $\\exp(O(n^{1/3} \\log^{2/3} n))$ classically.',
           },
           {
             front: 'Which classical algorithm extracts the period r from the QPE phase readout φ ≈ s/r?',
@@ -338,7 +338,7 @@ export const TRACKS_PART_2 = [
         checks: [
           {
             id: 'q14-1',
-            prompt: 'Which matrix entries of ρ decay exponentially as e^{-t/T₂} during dephasing?',
+            prompt: 'Which matrix entries of ρ decay exponentially as $e^{-t/T_2}$ during dephasing?',
             options: [
               'The diagonal entries ρ₀₀ and ρ₁₁',
               'The off-diagonal coherence entries ρ₀₁ and ρ₁₀',
@@ -353,7 +353,7 @@ export const TRACKS_PART_2 = [
             prompt: 'If a superconducting qubit has T₁ = 100 μs, what is the strict physical upper bound on its coherence time T₂?',
             options: ['50 μs', '100 μs', '200 μs', 'Unlimited'],
             answerIndex: 2,
-            explanation: 'Since 1/T₂ = 1/(2T₁) + 1/T_φ and 1/T_φ ≥ 0, T₂ can never exceed 2T₁ = 200 μs.',
+            explanation: 'Since $1/T_2 = 1/(2T_1) + 1/T_\\varphi$ and $1/T_\\varphi \\ge 0$, $T_2$ can never exceed $2T_1 = 200\\,\\mu\\text{s}$.',
           },
         ],
         flashcards: [
@@ -362,8 +362,8 @@ export const TRACKS_PART_2 = [
             back: 'Compute purity Tr(ρ²). Pure states have Tr(ρ²) = 1; mixed states satisfy 1/d ≤ Tr(ρ²) < 1.',
           },
           {
-            front: 'What is the Lindblad / Kraus physical constraint on operators {E_k}?',
-            back: 'Completeness: ∑_k E_k† E_k = I, which guarantees trace preservation Tr(ℰ(ρ)) = 1.',
+            front: 'What is the Lindblad / Kraus physical constraint on operators $\\{E_k\\}$?',
+            back: 'Completeness: $\\sum_k E_k^\\dagger E_k = I$, which guarantees trace preservation $\\mathrm{Tr}(\\mathcal{E}(\\rho)) = 1$.',
           },
         ],
       },
@@ -413,7 +413,7 @@ export const TRACKS_PART_2 = [
               'Linear inductors cannot couple to microwaves.',
             ],
             answerIndex: 1,
-            explanation: 'The nonlinear -E_J cos(φ) potential introduces anharmonicity (ω₀₁ ≠ ω₁₂), allowing microwave pulses to selectively address only the |0⟩ ↔ |1⟩ transition.',
+            explanation: 'The nonlinear $-E_J \\cos(\\varphi)$ potential introduces anharmonicity (ω₀₁ ≠ ω₁₂), allowing microwave pulses to selectively address only the |0⟩ ↔ |1⟩ transition.',
           },
           {
             id: 'q15-2',
@@ -482,12 +482,12 @@ export const TRACKS_PART_2 = [
             prompt: 'Why is the Rayleigh–Ritz variational principle guaranteed never to underestimate the true ground-state energy E₀?',
             options: [
               'Because quantum noise always raises energy.',
-              'Expanding any trial state in the energy eigenbasis gives E(θ) = ∑ |c_k|² E_k ≥ E₀ ∑ |c_k|² = E₀.',
+              'Expanding any trial state in the energy eigenbasis gives $E(\\theta) = \\sum |c_k|^2 E_k \\ge E_0 \\sum |c_k|^2 = E_0$.',
               'Because Pauli operators have only positive eigenvalues.',
               'Because the classical optimizer enforces E ≥ E₀.',
             ],
             answerIndex: 1,
-            explanation: 'Since E_k ≥ E₀ for every eigenstate and ∑ |c_k|² = 1, the expectation value is a convex combination of eigenvalues bounded below by E₀.',
+            explanation: 'Since $E_k \\ge E_0$ for every eigenstate and $\\sum |c_k|^2 = 1$, the expectation value is a convex combination of eigenvalues bounded below by E₀.',
           },
           {
             id: 'q16-2',
@@ -509,7 +509,7 @@ export const TRACKS_PART_2 = [
           },
           {
             front: 'What are the two alternating layers of a QAOA circuit?',
-            back: 'The phase-separator (cost) layer exp(-i γ H_C) and the mixing layer exp(-i β ∑ X_j).',
+            back: 'The phase-separator (cost) layer $e^{-i\\gamma H_C}$ and the mixing layer $e^{-i\\beta \\sum X_j}$.',
           },
         ],
       },
@@ -617,7 +617,7 @@ export const TRACKS_PART_2 = [
             equation: '\\epsilon_L \\approx 0.1 \\left( \\frac{p}{p_{\\text{th}}} \\right)^{\\frac{d+1}{2}}',
             aside: {
               label: 'Exponential Suppression',
-              text: 'Once physical error p sits cleanly below threshold p_th, every +2 increase in code distance d multiplies logical reliability by p_th/p—making trillion-gate algorithms physically achievable.',
+              text: 'Once physical error p sits cleanly below threshold $p_{\\text{th}}$, every +2 increase in code distance $d$ multiplies logical reliability by $p_{\\text{th}}/p$—making trillion-gate algorithms physically achievable.',
             },
           },
           {
@@ -656,8 +656,8 @@ export const TRACKS_PART_2 = [
         ],
         flashcards: [
           {
-            front: 'Why is an undetectable logical X_L error exponentially suppressed as distance d grows?',
-            back: 'An undetectable logical error must form an unbroken chain of at least (d+1)/2 physical errors spanning opposite boundaries, occurring with probability O((p/p_th)^{(d+1)/2}).',
+            front: 'Why is an undetectable logical $X_L$ error exponentially suppressed as distance d grows?',
+            back: 'An undetectable logical error must form an unbroken chain of at least (d+1)/2 physical errors spanning opposite boundaries, occurring with probability $O((p/p_{\\text{th}})^{(d+1)/2})$.',
           },
           {
             front: 'What is the role of Minimum-Weight Perfect Matching (MWPM) in a surface code?',
