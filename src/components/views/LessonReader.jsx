@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   CURRICULUM_TRACKS,
   getChapterById,
@@ -6,6 +6,7 @@ import {
 } from '../../data/curriculum';
 import { CIRCUIT_PRESETS } from '../../engine/quantumSimulator';
 import { MathBlock, RichText } from '../MathFormula';
+import SelectionEli5Popover from '../SelectionEli5Popover';
 import PhasorInterferenceWidget from '../widgets/PhasorInterferenceWidget';
 import BlochExplorerWidget from '../widgets/BlochExplorerWidget';
 import MeasurementWidget from '../widgets/MeasurementWidget';
@@ -45,17 +46,19 @@ export default function LessonReader({
   solvedChecks,
   onMarkCheckSolved,
   onOpenLab,
+  onHighlightAction,
   theme,
 }) {
   const chapter = getChapterById(chapterId);
   const { prev, next } = getAdjacentChapters(chapter.id);
   const preset = CIRCUIT_PRESETS.find((p) => p.id === chapter.labPresetId);
+  const articleRef = useRef(null);
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [revealedCards, setRevealedCards] = useState({});
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, [chapter.id]);
 
   const isDone = completedChapters.has(chapter.id);
@@ -104,7 +107,11 @@ export default function LessonReader({
 
       {/* Main Monograph Reading Column */}
       <main className="reader-main">
-        <article className="reader-article">
+        <SelectionEli5Popover
+          containerRef={articleRef}
+          onAction={onHighlightAction}
+        />
+        <article ref={articleRef} className="reader-article">
           <header className="chapter-header">
             <div className="chapter-breadcrumb">
               <span>
@@ -137,6 +144,10 @@ export default function LessonReader({
                   </span>
                 </>
               )}
+              <span>·</span>
+              <span className="eli5-hint-inline">
+                Highlight any passage for ELI5
+              </span>
             </div>
 
             <div className="objectives-box">

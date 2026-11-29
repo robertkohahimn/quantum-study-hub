@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Masthead from './components/Masthead';
 import HomeAtlas from './components/views/HomeAtlas';
 import LessonReader from './components/views/LessonReader';
 import QuantumLab from './components/views/QuantumLab';
 import ReferenceCompendium from './components/views/ReferenceCompendium';
+import FloatingTutorPanel from './components/FloatingTutorPanel';
 import { ALL_CHAPTERS, getChapterById } from './data/curriculum';
 
 const STORAGE_KEY = 'hilbert_quantum_study_v1';
@@ -27,6 +28,9 @@ export default function App() {
   );
   const [labPresetId, setLabPresetId] = useState('bell-phi-plus');
   const [theme, setTheme] = useState(saved?.theme || 'ivory');
+
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const tutorRef = useRef(null);
 
   const [completedChapters, setCompletedChapters] = useState(
     () => new Set(saved?.completedChapters || [])
@@ -87,6 +91,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleHighlightAction = (kind, text) => {
+    setTutorOpen(true);
+    tutorRef.current?.handleHighlight(kind, text);
+  };
+
   const handleToggleComplete = (chapterId) => {
     setCompletedChapters((prev) => {
       const next = new Set(prev);
@@ -119,6 +128,8 @@ export default function App() {
     setBookmarks(new Set());
     setSolvedChecks(new Set());
   };
+
+  const activeChapter = getChapterById(activeChapterId);
 
   return (
     <div className="app-shell">
@@ -158,6 +169,7 @@ export default function App() {
             solvedChecks={solvedChecks}
             onMarkCheckSolved={handleMarkCheckSolved}
             onOpenLab={handleOpenLab}
+            onHighlightAction={handleHighlightAction}
             theme={theme}
           />
         )}
@@ -180,6 +192,14 @@ export default function App() {
           />
         )}
       </div>
+
+      <FloatingTutorPanel
+        ref={tutorRef}
+        isOpen={tutorOpen}
+        onToggleOpen={setTutorOpen}
+        chapter={activeView === 'reader' ? activeChapter : null}
+        activeView={activeView}
+      />
 
       <footer className="site-footer">
         <div className="site-footer-inner">
