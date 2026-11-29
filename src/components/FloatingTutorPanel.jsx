@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { RichText } from './MathFormula';
 import {
+  GLM_ENDPOINTS,
+  GLM_MODELS,
   generateBuiltInTutorReply,
   getSuggestedPrompts,
   queryLiveLLM,
@@ -30,8 +32,14 @@ export default function FloatingTutorPanel({
   const [mode, setMode] = useState('eli5'); // 'eli5' | 'intuition' | 'rigorous'
   const [expanded, setExpanded] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [provider, setProvider] = useState(savedCfg.provider || 'builtin'); // 'builtin' | 'gemini' | 'openai'
-  const [apiKey, setApiKey] = useState(savedCfg.apiKey || '');
+  const [provider, setProvider] = useState(savedCfg.provider || 'builtin'); // 'builtin' | 'glm' | 'gemini' | 'openai'
+  const [apiKeys, setApiKeys] = useState(() => ({
+    glm: savedCfg.apiKeys?.glm || (savedCfg.provider === 'glm' ? savedCfg.apiKey : '') || '',
+    gemini: savedCfg.apiKeys?.gemini || (savedCfg.provider === 'gemini' ? savedCfg.apiKey : '') || '',
+    openai: savedCfg.apiKeys?.openai || (savedCfg.provider === 'openai' ? savedCfg.apiKey : '') || '',
+  }));
+  const [glmEndpoint, setGlmEndpoint] = useState(savedCfg.glmEndpoint || 'global');
+  const [glmModel, setGlmModel] = useState(savedCfg.glmModel || 'glm-4.5-flash');
 
   const [messages, setMessages] = useState([]);
   const [savedMsgIds, setSavedMsgIds] = useState(() => new Set());
@@ -43,16 +51,18 @@ export default function FloatingTutorPanel({
   const listEndRef = useRef(null);
   const inputRef = useRef(null);
 
+  const activeApiKey = provider === 'builtin' ? '' : apiKeys[provider] || '';
+
   useEffect(() => {
     try {
       localStorage.setItem(
         AI_SETTINGS_KEY,
-        JSON.stringify({ provider, apiKey })
+        JSON.stringify({ provider, apiKeys, glmEndpoint, glmModel })
       );
     } catch {
       // Ignore storage errors
     }
-  }, [provider, apiKey]);
+  }, [provider, apiKeys, glmEndpoint, glmModel]);
 
   useEffect(() => {
     if (isOpen) {
@@ -86,11 +96,13 @@ export default function FloatingTutorPanel({
 
     try {
       let reply;
-      if (provider !== 'builtin' && apiKey.trim()) {
+      if (provider !== 'builtin' && activeApiKey.trim()) {
         try {
           reply = await queryLiveLLM({
             provider,
-            apiKey,
+            apiKey: activeApiKey,
+            glmEndpoint,
+            glmModel,
             prompt: cleanPrompt,
             highlightedText: quote,
             mode: useMode,
@@ -174,9 +186,11 @@ export default function FloatingTutorPanel({
       : 'Curriculum Atlas';
 
   const engineLabel =
-    provider === 'gemini' && apiKey.trim()
+    provider === 'glm' && activeApiKey.trim()
+      ? 'GLM'
+      : provider === 'gemini' && activeApiKey.trim()
       ? 'Gemini'
-      : provider === 'openai' && apiKey.trim()
+      : provider === 'openai' && activeApiKey.trim()
       ? 'OpenAI'
       : 'Built-in';
 
@@ -232,7 +246,7 @@ export default function FloatingTutorPanel({
             id="tutor-settings-btn"
             className={`tutor-icon-btn ${showSettings ? 'active' : ''}`}
             onClick={() => setShowSettings((v) => !v)}
-            title="Configure optional Gemini or OpenAI API key"
+            title="Configure optional GLM, Gemini, or OpenAI API key"
             aria-label="Tutor AI Settings"
           >
             Key
@@ -292,38 +306,80 @@ export default function FloatingTutorPanel({
 
       {/* Optional BYOK Settings Drawer */}
       {showSettings && (
-        <div className="tutor-settings-drawer">
+        <div className="tutor-settings-drawer" id="tutor-settings-drawer">
           <div className="tutor-settings-head">
             <span>AI Backend (Optional BYOK)</span>
-            <span style={{ color: 'var(--ink-tertiary)' }}>Stored only in your browser</span>
+            <span style={{ color: 'var(--ink-tertiary)' }}>Stored locally only</span>
           </div>
           <div className="filter-strip" style={{ width: '100%', marginBottom: '0.6rem' }}>
             {[
-              ['builtin', 'Built-in (Free)'],
-              ['gemini', 'Gemini API'],
-              ['openai', 'OpenAI API'],
+              ['builtin', 'Built-in'],
+              ['glm', 'GLM (Z.ai)'],
+              ['gemini', 'Gemini'],
+              ['openai', 'OpenAI'],
             ].map(([id, lbl]) => (
               <button
                 key={id}
+                id={`provider-btn-${id}`}
                 className={`filter-btn ${provider === id ? 'active' : ''}`}
-                style={{ flex: 1 }}
+                style={{ flex: 1, padding: '0.32rem 0.4rem' }}
                 onClick={() => setProvider(id)}
               >
                 {lbl}
               </button>
             ))}
           </div>
+
+          {provider === 'glm' && (
+            <div className="tutor-glm-row">
+              <select
+                id="glm-endpoint-select"
+                className="tutor-mini-select"
+                value={glmEndpoint}
+                onChange={(e) => setGlmEndpoint(e.target.value)}
+                aria-label="GLM API Region Endpoint"
+              >
+                {GLM_ENDPOINTS.map((ep) => (
+                  <option key={ep.id} value={ep.id}>
+                    {ep.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                id="glm-model-select"
+                className="tutor-mini-select"
+                value={GLM_MODELS.includes(glmModel) ? glmModel : 'custom'}
+                onChange={(e) => {
+                  if (e.target.value !== 'custom') setGlmModel(e.target.value);
+                }}
+                aria-label="GLM Model"
+              >
+                {GLM_MODELS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {provider !== 'builtin' && (
             <input
+              id="tutor-api-key-input"
               type="password"
               className="tutor-key-input"
               placeholder={
-                provider === 'gemini'
-                  ? 'Paste Gemini API key (AIza...)'
-                  : 'Paste OpenAI API key (sk-...)'
+                provider === 'glm'
+                  ? 'Paste Z.ai / BigModel GLM API key…'
+                  : provider === 'gemini'
+                  ? 'Paste Gemini API key (AIza…)…'
+                  : 'Paste OpenAI API key (sk-…)…'
               }
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
+              value={activeApiKey}
+              onChange={(e) =>
+                setApiKeys((prev) => ({ ...prev, [provider]: e.target.value }))
+              }
             />
           )}
         </div>

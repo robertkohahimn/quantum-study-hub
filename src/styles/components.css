@@ -2437,3 +2437,27 @@ input[type='range'] {
 .note-add-caption-btn:hover {
   color: var(--vermilion);
 }
+
+.tutor-glm-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+
+.tutor-mini-select {
+  width: 100%;
+  padding: 0.38rem 0.52rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.tutor-mini-select:focus {
+  outline: none;
+  border-color: var(--vermilion);
+}

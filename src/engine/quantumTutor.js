@@ -345,13 +345,42 @@ export function generateBuiltInTutorReply({
   };
 }
 
+export const GLM_ENDPOINTS = [
+  {
+    id: 'global',
+    label: 'Z.ai Global',
+    url: 'https://api.z.ai/api/paas/v4/chat/completions',
+  },
+  {
+    id: 'china',
+    label: 'BigModel CN',
+    url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+  },
+  {
+    id: 'coding',
+    label: 'Z.ai Coding',
+    url: 'https://api.z.ai/api/coding/paas/v4/chat/completions',
+  },
+];
+
+export const GLM_MODELS = [
+  'glm-4.5-flash',
+  'glm-4.5-air',
+  'glm-4.5',
+  'glm-4.7-flash',
+  'glm-5.3-flash',
+  'glm-5.3',
+];
+
 /**
- * Optional BYOK Live LLM Request (supports Gemini, OpenAI, Anthropic)
+ * Optional BYOK Live LLM Request (supports GLM / Z.ai, Gemini, OpenAI)
  * Falls back cleanly with an informative error message if key is invalid or blocked.
  */
 export async function queryLiveLLM({
   provider,
   apiKey,
+  glmEndpoint = 'global',
+  glmModel = 'glm-4.5-flash',
   prompt,
   highlightedText,
   mode,
@@ -386,6 +415,63 @@ Never use generic filler like "Great question!". Be direct, accurate, and illumi
     role: m.role === 'assistant' ? 'assistant' : 'user',
     content: m.text,
   }));
+
+  if (provider === 'glm') {
+    const endpoint =
+      GLM_ENDPOINTS.find((e) => e.id === glmEndpoint) || GLM_ENDPOINTS[0];
+    const modelId = (glmModel || 'glm-4.5-flash').trim();
+
+    const res = await fetch(endpoint.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': 'en-US,en',
+        Authorization: `Bearer ${apiKey.trim()}`,
+      },
+      body: JSON.stringify({
+        model: modelId,
+        temperature: 0.4,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...recent,
+          { role: 'user', content: userContent },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      let detail = '';
+      try {
+        const errJson = await res.json();
+        detail = errJson?.error?.message || errJson?.msg || '';
+      } catch {
+        // ignore parse error
+      }
+      throw new Error(
+        `GLM API error (${res.status})${detail ? `: ${detail}` : ''}`
+      );
+    }
+    const data = await res.json();
+    const text =
+      data.choices?.[0]?.message?.content?.trim() ||
+      data.choices?.[0]?.message?.reasoning_content?.trim();
+    if (!text) throw new Error('Empty response from GLM API');
+    return {
+      source: `Live AI · ${modelId}`,
+      mode,
+      heading:
+        mode === 'eli5'
+          ? 'ELI5 Explanation'
+          : mode === 'rigorous'
+          ? 'Rigorous Formulation'
+          : 'Tutor Response',
+      body: text,
+      followUps: [
+        'Explain even simpler (ELI5)',
+        'Show the math rigorously',
+        'Quiz me on this',
+      ],
+    };
+  }
 
   if (provider === 'openai') {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
