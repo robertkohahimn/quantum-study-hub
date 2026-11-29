@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import BlochSphereCanvas from '../BlochSphereCanvas';
 import HumanoidRigCanvas from '../HumanoidRigCanvas';
+import BiotechHelixCanvas from '../BiotechHelixCanvas';
 import {
   applySingleQubitGate,
   createZeroState,
@@ -9,8 +10,10 @@ import {
 } from '../../engine/quantumSimulator';
 import { formatComplex } from '../../engine/complex';
 import { HUMANOID_POSES, computeHumanoidFK } from '../../engine/roboticsEngine';
+import { GENE_PRESETS, analyzeDNA } from '../../engine/biotechEngine';
 import { CURRICULUM_TRACKS } from '../../data/curriculum';
 import { ROBOTICS_TRACKS } from '../../data/roboticsCurriculum';
+import { BIOTECH_TRACKS } from '../../data/biotechCurriculum';
 
 const HERO_GATES = [
   { type: 'H', label: 'H', tone: 'cobalt' },
@@ -32,6 +35,7 @@ const HERO_POSE_KEYS = [
 
 const QUANTUM_FILTERS = ['All', 'Scratch', 'Foundations', 'Core', 'Algorithms', 'Advanced', 'Expert'];
 const ROBOTICS_FILTERS = ['All', 'Scratch', 'Foundations', 'Core', 'Locomotion', 'Advanced', 'Expert'];
+const BIOTECH_FILTERS = ['All', 'Scratch', 'Foundations', 'Tools', 'Therapeutics', 'Data', 'Frontier'];
 
 export default function HomeAtlas({
   domain = 'quantum',
@@ -43,6 +47,7 @@ export default function HomeAtlas({
   theme,
 }) {
   const isRobotics = domain === 'robotics';
+  const isBiotech = domain === 'biotech';
 
   // Quantum Hero Qubit State
   const [heroState, setHeroState] = useState(() =>
@@ -55,6 +60,11 @@ export default function HomeAtlas({
   const activeHeroPose =
     HUMANOID_POSES.find((p) => p.id === heroPoseId) || HUMANOID_POSES[0];
   const heroFk = computeHumanoidFK(activeHeroPose.joints, activeHeroPose.accel);
+
+  // Biotech Hero DNA State
+  const [heroGeneId, setHeroGeneId] = useState(GENE_PRESETS[0].id);
+  const activeHeroGene = GENE_PRESETS.find((g) => g.id === heroGeneId) || GENE_PRESETS[0];
+  const heroDnaInfo = analyzeDNA(activeHeroGene.dna);
 
   const [levelFilter, setLevelFilter] = useState('All');
 
@@ -71,8 +81,16 @@ export default function HomeAtlas({
     setGateTape([]);
   };
 
-  const sourceTracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
-  const levelFilters = isRobotics ? ROBOTICS_FILTERS : QUANTUM_FILTERS;
+  const sourceTracks = isBiotech
+    ? BIOTECH_TRACKS
+    : isRobotics
+      ? ROBOTICS_TRACKS
+      : CURRICULUM_TRACKS;
+  const levelFilters = isBiotech
+    ? BIOTECH_FILTERS
+    : isRobotics
+      ? ROBOTICS_FILTERS
+      : QUANTUM_FILTERS;
 
   const filteredTracks = sourceTracks
     .map((track) => ({
@@ -97,9 +115,11 @@ export default function HomeAtlas({
     domainCheckIds.has(id)
   ).length;
   const totalChapters = domainChapterIds.size;
-  const defaultFirstChapter = isRobotics
-    ? 'rob-01-so3-quaternions'
-    : 'ch-01-complex-phasors';
+  const defaultFirstChapter = isBiotech
+    ? 'bio-01-dna-central-dogma'
+    : isRobotics
+      ? 'rob-01-so3-quaternions'
+      : 'ch-01-complex-phasors';
 
   return (
     <div>
@@ -109,12 +129,18 @@ export default function HomeAtlas({
           <div className="hero-grid">
             <div>
               <div className="hero-kicker">
-                {isRobotics
-                  ? 'Volume II · Humanoid Kinematics, Control & Embodied AI'
-                  : 'Volume I · Interactive Treatise & Statevector Laboratory'}
+                {isBiotech
+                  ? 'Volume III · Molecular Engineering, CRISPR & AI Biology'
+                  : isRobotics
+                    ? 'Volume II · Humanoid Kinematics, Control & Embodied AI'
+                    : 'Volume I · Interactive Treatise & Statevector Laboratory'}
               </div>
               <h1 className="hero-title">
-                {isRobotics ? (
+                {isBiotech ? (
+                  <>
+                    Biotechnology, from <em>genetic code</em> to programmable medicine.
+                  </>
+                ) : isRobotics ? (
                   <>
                     Humanoid robotics, from <em>spatial kinematics</em> to embodied AI.
                   </>
@@ -125,9 +151,11 @@ export default function HomeAtlas({
                 )}
               </h1>
               <p className="hero-lede">
-                {isRobotics
-                  ? 'A rigorous, self-contained curriculum spanning SO(3) quaternions, Jacobian inverse kinematics, QDD actuators, LIPM/ZMP bipedal balance, Whole-Body QP control, GPU-parallel RL sim-to-real, and generalist VLA foundation models.'
-                  : 'A rigorous, self-contained curriculum spanning complex amplitudes, Bloch geometry, Bell nonlocality, Shor’s factoring engine, open-system decoherence, and topological surface codes—paired with an exact multi-qubit statevector laboratory.'}
+                {isBiotech
+                  ? 'A rigorous, intuition-first curriculum spanning the Central Dogma, protein thermodynamics, Michaelis–Menten kinetics, synthetic gene circuits, CRISPR Base/Prime editing, mRNA–LNPs, CAR-T, PK/PD dosing, AlphaFold3, and RFdiffusion de novo protein design.'
+                  : isRobotics
+                    ? 'A rigorous, self-contained curriculum spanning SO(3) quaternions, Jacobian inverse kinematics, QDD actuators, LIPM/ZMP bipedal balance, Whole-Body QP control, GPU-parallel RL sim-to-real, and generalist VLA foundation models.'
+                    : 'A rigorous, self-contained curriculum spanning complex amplitudes, Bloch geometry, Bell nonlocality, Shor’s factoring engine, open-system decoherence, and topological surface codes—paired with an exact multi-qubit statevector laboratory.'}
               </p>
 
               <div className="hero-actions">
@@ -141,9 +169,11 @@ export default function HomeAtlas({
                 <button
                   id="hero-lab-btn"
                   className="btn btn-secondary"
-                  onClick={() => onOpenLab(isRobotics ? 'balance' : 'bell-phi-plus')}
+                  onClick={() =>
+                    onOpenLab(isBiotech ? 'crispr' : isRobotics ? 'balance' : 'bell-phi-plus')
+                  }
                 >
-                  {isRobotics ? 'Open Robotics Lab' : 'Open Quantum Lab'}
+                  {isBiotech ? 'Open Biotech Lab' : isRobotics ? 'Open Robotics Lab' : 'Open Quantum Lab'}
                 </button>
               </div>
 
@@ -153,8 +183,8 @@ export default function HomeAtlas({
                   <div className="hero-metric-label">Structured Chapters</div>
                 </div>
                 <div>
-                  <div className="hero-metric-val">{isRobotics ? '6' : '7'}</div>
-                  <div className="hero-metric-label">Live Physics Figures</div>
+                  <div className="hero-metric-val">{isBiotech || isRobotics ? '6' : '7'}</div>
+                  <div className="hero-metric-label">Live Interactive Figures</div>
                 </div>
                 <div>
                   <div className="hero-metric-val">
@@ -168,7 +198,59 @@ export default function HomeAtlas({
             </div>
 
             {/* Domain-Specific Live Hero Instrument */}
-            {isRobotics ? (
+            {isBiotech ? (
+              <div className="hero-instrument" aria-label="Interactive B-DNA Double Helix Blueprint">
+                <div className="instrument-bar">
+                  <span className="instrument-label">Live B-DNA · Double Helix Rig</span>
+                  <span className="instrument-hint">Select loci to inspect Tm & codons</span>
+                </div>
+
+                <div className="hero-bloch-stage">
+                  <BiotechHelixCanvas
+                    dna={activeHeroGene.dna}
+                    width={315}
+                    height={272}
+                    theme={theme}
+                  />
+                </div>
+
+                <div className="hero-state-readout">
+                  <div className="ket-display-line">
+                    {heroDnaInfo.protein.slice(0, 6).join('–')}… · {heroDnaInfo.pamSites.length} PAM sites
+                  </div>
+                  <div className="prob-split-bar" aria-hidden="true">
+                    <div
+                      className="prob-split-zero"
+                      style={{
+                        width: `${Math.max(10, Math.min(92, heroDnaInfo.gcPct))}%`,
+                        background: 'var(--vermilion)',
+                      }}
+                    />
+                  </div>
+                  <div className="prob-split-labels">
+                    <span>GC Content: {heroDnaInfo.gcPct.toFixed(0)}%</span>
+                    <span>Duplex Tₘ: {heroDnaInfo.tm.toFixed(1)} °C</span>
+                  </div>
+                </div>
+
+                <div className="hero-gate-keys">
+                  {GENE_PRESETS.map((gp) => (
+                    <button
+                      key={gp.id}
+                      className="gate-key-btn cobalt"
+                      style={
+                        heroGeneId === gp.id
+                          ? { background: 'var(--ink-primary)', color: 'var(--bg-surface)', borderColor: 'var(--ink-primary)' }
+                          : undefined
+                      }
+                      onClick={() => setHeroGeneId(gp.id)}
+                    >
+                      {gp.shortLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : isRobotics ? (
               <div className="hero-instrument" aria-label="Interactive Humanoid Balance Blueprint">
                 <div className="instrument-bar">
                   <span className="instrument-label">Live Humanoid · ZMP Balance Rig</span>
@@ -286,7 +368,11 @@ export default function HomeAtlas({
           <div className="atlas-header">
             <div>
               <h2 className="atlas-heading">
-                {isRobotics ? 'Humanoid Robotics Atlas' : 'Curriculum Atlas'}
+                {isBiotech
+                  ? 'Biotechnology Atlas'
+                  : isRobotics
+                    ? 'Humanoid Robotics Atlas'
+                    : 'Curriculum Atlas'}
               </h2>
               <p className="atlas-sub">
                 Six progressive volumes—each chapter pairs formal derivations with interactive experiments and Socratic checks.

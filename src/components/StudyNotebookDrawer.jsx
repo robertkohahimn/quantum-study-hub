@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { RichText } from './MathFormula';
 import { getAnyChapterById, ALL_CHAPTERS } from '../data/curriculum';
 import { ALL_ROBOTICS_CHAPTERS } from '../data/roboticsCurriculum';
+import { ALL_BIOTECH_CHAPTERS } from '../data/biotechCurriculum';
 
 const NOTE_TAGS = [
   { id: 'insight', label: 'Insight' },
@@ -37,6 +38,19 @@ const ROBOTICS_MATH = [
   { label: '$…$', insert: '$  $', cursorOffset: -2 },
 ];
 
+const BIOTECH_MATH = [
+  { label: 'ΔG', insert: '$\\Delta G$' },
+  { label: 'K_d', insert: '$K_d$' },
+  { label: 'K_m', insert: '$K_m$' },
+  { label: 'V_max', insert: '$V_{\\max}$' },
+  { label: 'k_cat', insert: '$k_{\\text{cat}}$' },
+  { label: 't_½', insert: '$t_{1/2}$' },
+  { label: 'EC₅₀', insert: '$EC_{50}$' },
+  { label: '5\'→3\'', insert: '$5\'\\to 3\'$' },
+  { label: 'pK_a', insert: '$\\text{p}K_a$' },
+  { label: '$…$', insert: '$  $', cursorOffset: -2 },
+];
+
 function formatRelativeTime(ts) {
   const diffSec = Math.floor((Date.now() - ts) / 1000);
   if (diffSec < 60) return 'just now';
@@ -60,7 +74,12 @@ export default function StudyNotebookDrawer({
   onDeleteNote,
   onJumpToChapter,
 }) {
-  const quickMath = domain === 'robotics' ? ROBOTICS_MATH : QUANTUM_MATH;
+  const quickMath =
+    domain === 'biotech'
+      ? BIOTECH_MATH
+      : domain === 'robotics'
+        ? ROBOTICS_MATH
+        : QUANTUM_MATH;
   const [scope, setScope] = useState('chapter'); // 'chapter' | 'all'
   const [tagFilter, setTagFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,7 +162,7 @@ export default function StudyNotebookDrawer({
 
   const handleExportMarkdown = () => {
     const lines = [
-      '# Hilbert — Quantum Computing Study Notes',
+      '# Hilbert · Lagrange · Franklin — Tri-Volume Study Notes',
       `_Exported ${new Date().toLocaleDateString()}_`,
       '',
     ];
@@ -155,10 +174,11 @@ export default function StudyNotebookDrawer({
       grouped.get(key).push(n);
     }
 
-    // Order by chapter number across both Quantum & Humanoid volumes
+    // Order by chapter number across Quantum, Humanoid, and Biotech volumes
     const orderedKeys = [
       ...ALL_CHAPTERS.map((c) => c.id).filter((id) => grouped.has(id)),
       ...ALL_ROBOTICS_CHAPTERS.map((c) => c.id).filter((id) => grouped.has(id)),
+      ...ALL_BIOTECH_CHAPTERS.map((c) => c.id).filter((id) => grouped.has(id)),
       ...(grouped.has('general') ? ['general'] : []),
     ];
 
@@ -168,7 +188,12 @@ export default function StudyNotebookDrawer({
       } else {
         const ch = getAnyChapterById(key);
         if (!ch) continue;
-        const vol = ch.domain === 'robotics' ? 'Humanoid' : 'Quantum';
+        const vol =
+          ch.domain === 'biotech'
+            ? 'Biotech'
+            : ch.domain === 'robotics'
+              ? 'Humanoid'
+              : 'Quantum';
         lines.push(`## [${vol}] Part ${ch.trackNumeral} · Ch. ${ch.number}: ${ch.title}`, '');
       }
       for (const n of grouped.get(key)) {
@@ -186,7 +211,7 @@ export default function StudyNotebookDrawer({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'hilbert-lagrange-study-notes.md';
+    a.download = 'hilbert-lagrange-franklin-study-notes.md';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -224,7 +249,7 @@ export default function StudyNotebookDrawer({
               onClick={onSwitchToTutor}
               title="Switch to AI Tutor"
             >
-              {domain === 'robotics' ? 'ℒ Tutor' : 'ψ Tutor'}
+              {domain === 'biotech' ? 'ℱ Tutor' : domain === 'robotics' ? 'ℒ Tutor' : 'ψ Tutor'}
             </button>
           )}
           {notes.length > 0 && (

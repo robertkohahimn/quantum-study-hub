@@ -9,8 +9,14 @@ import {
   ROBOTICS_GLOSSARY,
   ROBOTICS_BIBLIOGRAPHY,
 } from '../../data/roboticsReferenceData';
+import {
+  BIOTECH_OPERATORS_REF,
+  BIOTECH_GLOSSARY,
+  BIOTECH_BIBLIOGRAPHY,
+} from '../../data/biotechReferenceData';
 import { CURRICULUM_TRACKS, getAnyChapterById } from '../../data/curriculum';
 import { ROBOTICS_TRACKS } from '../../data/roboticsCurriculum';
+import { BIOTECH_TRACKS } from '../../data/biotechCurriculum';
 import { MathBlock, RichText } from '../MathFormula';
 
 export default function ReferenceCompendium({
@@ -22,11 +28,28 @@ export default function ReferenceCompendium({
   onResetProgress,
 }) {
   const isRobotics = domain === 'robotics';
+  const isBiotech = domain === 'biotech';
 
-  const operators = isRobotics ? ROBOTICS_OPERATORS_REF : GATE_REFERENCE;
-  const glossary = isRobotics ? ROBOTICS_GLOSSARY : GLOSSARY_TERMS;
-  const bibliography = isRobotics ? ROBOTICS_BIBLIOGRAPHY : PRIMARY_BIBLIOGRAPHY;
-  const tracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
+  const operators = isBiotech
+    ? BIOTECH_OPERATORS_REF
+    : isRobotics
+      ? ROBOTICS_OPERATORS_REF
+      : GATE_REFERENCE;
+  const glossary = isBiotech
+    ? BIOTECH_GLOSSARY
+    : isRobotics
+      ? ROBOTICS_GLOSSARY
+      : GLOSSARY_TERMS;
+  const bibliography = isBiotech
+    ? BIOTECH_BIBLIOGRAPHY
+    : isRobotics
+      ? ROBOTICS_BIBLIOGRAPHY
+      : PRIMARY_BIBLIOGRAPHY;
+  const tracks = isBiotech
+    ? BIOTECH_TRACKS
+    : isRobotics
+      ? ROBOTICS_TRACKS
+      : CURRICULUM_TRACKS;
 
   const [subTab, setSubTab] = useState('gates'); // 'gates' | 'glossary' | 'ledger'
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -64,12 +87,18 @@ export default function ReferenceCompendium({
       <div className="atlas-header" style={{ marginBottom: '2rem' }}>
         <div>
           <h1 className="atlas-heading">
-            {isRobotics ? 'Humanoid Robotics Compendium' : 'Reference Compendium'}
+            {isBiotech
+              ? 'Biotechnology Reference Compendium'
+              : isRobotics
+                ? 'Humanoid Robotics Compendium'
+                : 'Reference Compendium'}
           </h1>
           <p className="atlas-sub">
-            {isRobotics
-              ? 'Spatial transforms, Jacobians, bipedal balance equations, glossary, and your robotics mastery ledger.'
-              : 'Unitary operator matrices, algebraic identities, formal definitions, and your personal mastery ledger.'}
+            {isBiotech
+              ? 'Biophysical laws, enzyme & circuit equations, 28-term molecular biology glossary, and your biotech mastery ledger.'
+              : isRobotics
+                ? 'Spatial transforms, Jacobians, bipedal balance equations, glossary, and your robotics mastery ledger.'
+                : 'Unitary operator matrices, algebraic identities, formal definitions, and your personal mastery ledger.'}
           </p>
         </div>
 
@@ -78,7 +107,7 @@ export default function ReferenceCompendium({
             className={`filter-btn ${subTab === 'gates' ? 'active' : ''}`}
             onClick={() => setSubTab('gates')}
           >
-            {isRobotics ? 'Transforms & Equations' : 'Gate Matrices'}
+            {isBiotech ? 'Laws & Equations' : isRobotics ? 'Transforms & Equations' : 'Gate Matrices'}
           </button>
           <button
             className={`filter-btn ${subTab === 'glossary' ? 'active' : ''}`}
@@ -143,11 +172,11 @@ export default function ReferenceCompendium({
             <div className="widget-split" style={{ marginBottom: '1.25rem' }}>
               <div>
                 <div className="readout-cell-label" style={{ marginBottom: '0.35rem' }}>
-                  {isRobotics ? 'Core Formulation' : 'Matrix Representation'}
+                  {isRobotics || isBiotech ? 'Core Formulation' : 'Matrix Representation'}
                 </div>
                 <MathBlock
                   tex={
-                    isRobotics
+                    isRobotics || isBiotech
                       ? selectedOp.matrixTex
                       : `${selectedOp.symbol} = ${selectedOp.matrixTex}`
                   }
@@ -155,7 +184,7 @@ export default function ReferenceCompendium({
               </div>
               <div>
                 <div className="readout-cell-label" style={{ marginBottom: '0.35rem' }}>
-                  {isRobotics ? 'Key Property / Law' : 'Basis Action'}
+                  {isRobotics || isBiotech ? 'Key Property / Law' : 'Basis Action'}
                 </div>
                 <MathBlock tex={selectedOp.actionTex} />
               </div>
@@ -168,7 +197,7 @@ export default function ReferenceCompendium({
             <div className="readout-grid">
               <div className="readout-cell">
                 <div className="readout-cell-label">
-                  {isRobotics ? 'Mathematical Structure' : 'Eigenvalues'}
+                  {isBiotech ? 'Key Benchmark' : isRobotics ? 'Mathematical Structure' : 'Eigenvalues'}
                 </div>
                 <div className="readout-cell-value" style={{ fontSize: '0.88rem' }}>
                   <RichText text={selectedOp.eigenvalues} />
@@ -192,9 +221,11 @@ export default function ReferenceCompendium({
             type="search"
             className="glossary-search"
             placeholder={
-              isRobotics
-                ? 'Filter terms (QDD, ZMP, Jacobian, Capture Point, Diffusion Policy...)'
-                : 'Filter terms (Clifford, Stabilizer, Barren Plateau, Bloch...)'
+              isBiotech
+                ? 'Filter terms (CRISPR, Michaelis, Hill, LNP, CAR-T, AlphaFold, RFdiffusion...)'
+                : isRobotics
+                  ? 'Filter terms (QDD, ZMP, Jacobian, Capture Point, Diffusion Policy...)'
+                  : 'Filter terms (Clifford, Stabilizer, Barren Plateau, Bloch...)'
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}

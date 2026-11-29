@@ -4,11 +4,13 @@ import HomeAtlas from './components/views/HomeAtlas';
 import LessonReader from './components/views/LessonReader';
 import QuantumLab from './components/views/QuantumLab';
 import RoboticsLab from './components/views/RoboticsLab';
+import BiotechLab from './components/views/BiotechLab';
 import ReferenceCompendium from './components/views/ReferenceCompendium';
 import FloatingTutorPanel from './components/FloatingTutorPanel';
 import StudyNotebookDrawer from './components/StudyNotebookDrawer';
 import { ALL_CHAPTERS, getChapterById, getAnyChapterById } from './data/curriculum';
 import { ALL_ROBOTICS_CHAPTERS, getRoboticsChapterById } from './data/roboticsCurriculum';
+import { ALL_BIOTECH_CHAPTERS, getBiotechChapterById } from './data/biotechCurriculum';
 
 const STORAGE_KEY = 'hilbert_quantum_study_v1';
 const NOTES_STORAGE_KEY = 'hilbert_study_notes_v1';
@@ -37,7 +39,7 @@ function loadSavedNotes() {
 export default function App() {
   const saved = loadSavedState();
 
-  const [domain, setDomain] = useState(saved?.domain || 'quantum'); // 'quantum' | 'robotics'
+  const [domain, setDomain] = useState(saved?.domain || 'quantum'); // 'quantum' | 'robotics' | 'biotech'
   const [activeView, setActiveView] = useState('atlas'); // 'atlas' | 'reader' | 'lab' | 'reference'
 
   const [quantumChapterId, setQuantumChapterId] = useState(
@@ -46,9 +48,13 @@ export default function App() {
   const [roboticsChapterId, setRoboticsChapterId] = useState(
     saved?.lastRoboticsChapterId || 'rob-01-so3-quaternions'
   );
+  const [biotechChapterId, setBiotechChapterId] = useState(
+    saved?.lastBiotechChapterId || 'bio-01-dna-central-dogma'
+  );
 
   const [labPresetId, setLabPresetId] = useState('bell-phi-plus');
   const [roboticsLabMode, setRoboticsLabMode] = useState('balance');
+  const [biotechLabMode, setBiotechLabMode] = useState('crispr');
   const [theme, setTheme] = useState(saved?.theme || 'ivory');
 
   const [tutorOpen, setTutorOpen] = useState(false);
@@ -68,10 +74,17 @@ export default function App() {
   );
 
   const isRobotics = domain === 'robotics';
-  const activeChapterId = isRobotics ? roboticsChapterId : quantumChapterId;
-  const activeChapter = isRobotics
-    ? getRoboticsChapterById(roboticsChapterId)
-    : getChapterById(quantumChapterId);
+  const isBiotech = domain === 'biotech';
+  const activeChapterId = isBiotech
+    ? biotechChapterId
+    : isRobotics
+      ? roboticsChapterId
+      : quantumChapterId;
+  const activeChapter = isBiotech
+    ? getBiotechChapterById(biotechChapterId)
+    : isRobotics
+      ? getRoboticsChapterById(roboticsChapterId)
+      : getChapterById(quantumChapterId);
 
   // Sync theme & domain attributes on <html>
   useEffect(() => {
@@ -105,21 +118,25 @@ export default function App() {
 
   // Update page <title> contextually
   useEffect(() => {
-    const brand = isRobotics ? 'Lagrange' : 'Hilbert';
+    const brand = isBiotech ? 'Franklin' : isRobotics ? 'Lagrange' : 'Hilbert';
     if (activeView === 'reader') {
       document.title = `Ch. ${activeChapter.number}: ${activeChapter.title} — ${brand}`;
     } else if (activeView === 'lab') {
-      document.title = isRobotics
-        ? 'Humanoid Robotics Lab — Lagrange'
-        : 'Quantum Statevector Lab — Hilbert';
+      document.title = isBiotech
+        ? 'Biotechnology Lab — Franklin'
+        : isRobotics
+          ? 'Humanoid Robotics Lab — Lagrange'
+          : 'Quantum Statevector Lab — Hilbert';
     } else if (activeView === 'reference') {
       document.title = `Reference Compendium — ${brand}`;
     } else {
-      document.title = isRobotics
-        ? 'Lagrange — Humanoid Robotics Study Hub'
-        : 'Hilbert — Quantum Computing Study Hub';
+      document.title = isBiotech
+        ? 'Franklin — Biotechnology & Synthetic Biology Study Hub'
+        : isRobotics
+          ? 'Lagrange — Humanoid Robotics Study Hub'
+          : 'Hilbert — Quantum Computing Study Hub';
     }
-  }, [activeView, activeChapter, isRobotics]);
+  }, [activeView, activeChapter, isRobotics, isBiotech]);
 
   // Persist study progress locally
   useEffect(() => {
@@ -129,6 +146,7 @@ export default function App() {
         theme,
         lastChapterId: quantumChapterId,
         lastRoboticsChapterId: roboticsChapterId,
+        lastBiotechChapterId: biotechChapterId,
         completedChapters: Array.from(completedChapters),
         bookmarks: Array.from(bookmarks),
         solvedChecks: Array.from(solvedChecks),
@@ -137,7 +155,7 @@ export default function App() {
     } catch {
       // Ignore storage quota errors
     }
-  }, [domain, theme, quantumChapterId, roboticsChapterId, completedChapters, bookmarks, solvedChecks]);
+  }, [domain, theme, quantumChapterId, roboticsChapterId, biotechChapterId, completedChapters, bookmarks, solvedChecks]);
 
   // Persist study notes locally
   useEffect(() => {
@@ -158,7 +176,11 @@ export default function App() {
     return map;
   }, [notes]);
 
-  const domainChapters = isRobotics ? ALL_ROBOTICS_CHAPTERS : ALL_CHAPTERS;
+  const domainChapters = isBiotech
+    ? ALL_BIOTECH_CHAPTERS
+    : isRobotics
+      ? ALL_ROBOTICS_CHAPTERS
+      : ALL_CHAPTERS;
   const domainCompletedCount = useMemo(() => {
     const ids = new Set(domainChapters.map((c) => c.id));
     let count = 0;
@@ -201,7 +223,10 @@ export default function App() {
 
   const handleOpenChapter = (chapterId) => {
     const ch = getAnyChapterById(chapterId);
-    if (ch?.domain === 'robotics') {
+    if (ch?.domain === 'biotech') {
+      setDomain('biotech');
+      setBiotechChapterId(chapterId);
+    } else if (ch?.domain === 'robotics') {
       setDomain('robotics');
       setRoboticsChapterId(chapterId);
     } else {
@@ -212,7 +237,9 @@ export default function App() {
   };
 
   const handleOpenLab = (target) => {
-    if (isRobotics) {
+    if (isBiotech) {
+      if (target) setBiotechLabMode(target);
+    } else if (isRobotics) {
       if (target) setRoboticsLabMode(target);
     } else if (target) {
       setLabPresetId(target);
@@ -341,7 +368,12 @@ export default function App() {
         )}
 
         {activeView === 'lab' &&
-          (isRobotics ? (
+          (isBiotech ? (
+            <BiotechLab
+              key={biotechLabMode}
+              initialMode={biotechLabMode}
+            />
+          ) : isRobotics ? (
             <RoboticsLab
               key={roboticsLabMode}
               initialMode={roboticsLabMode}
@@ -400,14 +432,18 @@ export default function App() {
       <footer className="site-footer">
         <div className="site-footer-inner">
           <span>
-            {isRobotics
-              ? 'LAGRANGE · HUMANOID ROBOTICS STUDY HUB'
-              : 'HILBERT · QUANTUM COMPUTING STUDY HUB'}
+            {isBiotech
+              ? 'FRANKLIN · BIOTECHNOLOGY & SYNTHETIC BIOLOGY STUDY HUB'
+              : isRobotics
+                ? 'LAGRANGE · HUMANOID ROBOTICS STUDY HUB'
+                : 'HILBERT · QUANTUM COMPUTING STUDY HUB'}
           </span>
           <span>
-            {isRobotics
-              ? 'Planar Kinematics, DLS IK & LIPM Physics · 18 Chapters · KaTeX Typesetting'
-              : 'Exact Complex Statevector Engine (1–5 Qubits) · 18 Chapters · KaTeX Typesetting'}
+            {isBiotech
+              ? 'CRISPR, RK4 Gene Circuits & PK/PD Simulators · 18 Chapters · KaTeX Typesetting'
+              : isRobotics
+                ? 'Planar Kinematics, DLS IK & LIPM Physics · 18 Chapters · KaTeX Typesetting'
+                : 'Exact Complex Statevector Engine (1–5 Qubits) · 18 Chapters · KaTeX Typesetting'}
           </span>
         </div>
       </footer>

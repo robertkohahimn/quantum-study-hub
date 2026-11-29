@@ -29,6 +29,7 @@ export default function FloatingTutorPanel({
   onSaveToNotes,
 }) {
   const isRobotics = domain === 'robotics';
+  const isBiotech = domain === 'biotech';
   const savedCfg = loadAiSettings();
 
   const [mode, setMode] = useState('eli5'); // 'eli5' | 'intuition' | 'rigorous'
@@ -121,6 +122,7 @@ export default function FloatingTutorPanel({
             highlightedText: quote,
             mode: useMode,
             chapter,
+            domain,
           });
         }
       } else {
@@ -130,6 +132,7 @@ export default function FloatingTutorPanel({
           highlightedText: quote,
           mode: useMode,
           chapter,
+          domain,
         });
       }
 
@@ -183,11 +186,15 @@ export default function FloatingTutorPanel({
     activeView === 'reader' && chapter
       ? `Ch. ${chapter.number} · ${chapter.title}`
       : activeView === 'lab'
-      ? isRobotics
+      ? isBiotech
+        ? 'Biotech Lab'
+        : isRobotics
         ? 'Humanoid Robotics Lab'
         : 'Quantum Circuit Lab'
       : activeView === 'reference'
       ? 'Reference Compendium'
+      : isBiotech
+      ? 'Biotechnology Atlas'
       : isRobotics
       ? 'Humanoid Robotics Atlas'
       : 'Quantum Curriculum Atlas';
@@ -201,8 +208,12 @@ export default function FloatingTutorPanel({
       ? 'OpenAI'
       : 'Built-in';
 
-  const glyph = isRobotics ? 'ℒ' : 'ψ';
-  const tutorBrand = isRobotics ? 'Lagrange Tutor' : 'Hilbert Tutor';
+  const glyph = isBiotech ? 'ℱ' : isRobotics ? 'ℒ' : 'ψ';
+  const tutorBrand = isBiotech
+    ? 'Franklin Tutor'
+    : isRobotics
+      ? 'Lagrange Tutor'
+      : 'Hilbert Tutor';
 
   if (!isOpen) {
     if (hideFab) return null;
@@ -522,7 +533,7 @@ export default function FloatingTutorPanel({
             placeholder={
               attachedQuote
                 ? 'Ask about this highlighted passage...'
-                : `Ask about ${chapter ? `Ch. ${chapter.number}` : isRobotics ? 'humanoid robotics' : 'quantum computing'}...`
+                : `Ask about ${chapter ? `Ch. ${chapter.number}` : isBiotech ? 'biotechnology' : isRobotics ? 'humanoid robotics' : 'quantum computing'}...`
             }
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

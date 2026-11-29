@@ -1,6 +1,7 @@
 import { TRACKS_PART_1 } from './curriculumPart1';
 import { TRACKS_PART_2 } from './curriculumPart2';
 import { ALL_ROBOTICS_CHAPTERS } from './roboticsCurriculum';
+import { ALL_BIOTECH_CHAPTERS } from './biotechCurriculum';
 
 export const CURRICULUM_TRACKS = [...TRACKS_PART_1, ...TRACKS_PART_2];
 
@@ -23,6 +24,7 @@ export function getAnyChapterById(id) {
   return (
     ALL_CHAPTERS.find((c) => c.id === id) ||
     ALL_ROBOTICS_CHAPTERS.find((c) => c.id === id) ||
+    ALL_BIOTECH_CHAPTERS.find((c) => c.id === id) ||
     null
   );
 }

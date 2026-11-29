@@ -8,8 +8,9 @@
 
 import { GLOSSARY_TERMS } from '../data/referenceData';
 import { ROBOTICS_GLOSSARY } from '../data/roboticsReferenceData';
+import { BIOTECH_GLOSSARY } from '../data/biotechReferenceData';
 
-const ALL_GLOSSARY = [...GLOSSARY_TERMS, ...ROBOTICS_GLOSSARY];
+const ALL_GLOSSARY = [...GLOSSARY_TERMS, ...ROBOTICS_GLOSSARY, ...BIOTECH_GLOSSARY];
 
 const CONCEPT_KB = [
   {
@@ -213,6 +214,62 @@ const CONCEPT_KB = [
     intuition: 'GPU-parallel PPO with Asymmetric Actor-Critic achieves zero-shot sim-to-real locomotion by hiding privileged sim state from the Actor. For bimanual dexterity, Action Chunking & Diffusion Policies capture multimodal human trajectories cleanly. Frontier VLAs pair a ~7 Hz Vision-Language Model with a ~100 Hz motor head and a 1 kHz Control Barrier Function safety shield.',
     rigorous: 'PPO optimizes clipped surrogate objective $L^{\\text{CLIP}}(\\theta)$ under randomized dynamics $p(\\phi)$ to close the sim-to-real gap. Diffusion Policies sample action chunks $A_t$ via iterative denoising $A_t^{k-1} = \\alpha(A_t^k - \\gamma\\varepsilon_\\theta(O_t, A_t^k, k)) + \\sigma z$. Dual-rate VLAs decouple semantic VLM reasoning from high-rate visuomotor flow/diffusion policies guarded by CBF-QP safety filters.',
   },
+  {
+    id: 'bio-central-dogma-proteins',
+    keywords: ['dna', 'rna', 'mrna', 'codon', 'ribosome', 'central dogma', 'transcription', 'translation', 'amino acid', 'protein', 'folding', 'anfinsen', 'gibbs', 'enthalpy', 'entropy', 'base pair', 'melting', 'gc content', 'sickle'],
+    title: 'Central Dogma, Codons & Protein Folding',
+    eli5: 'Imagine DNA is the master cookbook locked inside the chef’s office (the nucleus). When the kitchen needs a dish, a scribe copies just one recipe onto a sticky note (**mRNA**) and hands it to a kitchen robot (the **ribosome**). The robot reads the sticky note three letters at a time (**codons**) and snaps together colored LEGO bricks (**amino acids**) into a necklace that magically origami-folds itself into a working molecular machine (a **protein**)!',
+    intuition: 'DNA stores digital information in antiparallel base pairs ($A=T$ with 2 H-bonds, $G\\equiv C$ with 3 H-bonds, raising $T_m$). Three-base codons ($4^3 = 64$) encode 20 amino acids plus 3 stop signals, making the genetic code degenerate at the wobble position. Once synthesized, hydrophobic collapse drives folding toward the global Gibbs free-energy minimum $\\Delta G = \\Delta H - T\\Delta S < 0$.',
+    rigorous: 'Genetic information flows via template-directed polymerization ($5\'\\to 3\'$ RNA Pol II transcription and peptidyl-transferase ribosomal translation). Duplex stability obeys nearest-neighbor thermodynamics $\\Delta G^\\circ = \\sum \\Delta G^\\circ_{\\text{nn}}$, while Anfinsen’s thermodynamic hypothesis states that the native fold minimizes $G(\\mathbf{r}) = H(\\mathbf{r}) - TS(\\mathbf{r})$ on a funnel-shaped energy landscape.',
+  },
+  {
+    id: 'bio-kinetics-circuits-fba',
+    keywords: ['michaelis', 'menten', 'enzyme', 'km', 'vmax', 'kcat', 'hill', 'cooperativity', 'toggle switch', 'repressilator', 'gene circuit', 'bistable', 'oscillator', 'flux balance', 'fba', 'stoichiometric', 'metabolism', 'thermodynamics'],
+    title: 'Enzyme Kinetics, Hill Switches & Synthetic Gene Circuits',
+    eli5: 'Think of an enzyme as a speedy grocery cashier: when only a few shoppers arrive, the checkout line speeds up linearly, but once the store is packed, the cashier hits top speed ($V_{\\max}$) and can’t scan any faster! Inside a cell, engineers also wire genes like light switches: a **Toggle Switch** puts two bossy genes face-to-face so whichever one shouts louder silences the other—giving a living bacterium 1 bit of memory!',
+    intuition: 'Michaelis–Menten saturation $v = V_{\\max}[S]/(K_m + [S])$ shows that $K_m$ is the substrate concentration needed to reach half-maximum speed, while $k_{\\text{cat}}/K_m$ measures catalytic efficiency. Cooperative transcription factors obey the Hill equation with steepness $n$; wiring two mutual Hill repressors with $n \\ge 2$ creates bistable memory (Gardner Toggle Switch), and wiring three in a ring creates a biological clock (Repressilator).',
+    rigorous: 'Under the quasi-steady-state assumption $d[ES]/dt \\approx 0$, enzyme velocity satisfies $v = \\frac{k_{\\text{cat}}[E]_0[S]}{K_m + [S]}$. Cooperative transcriptional repression $f(x) = \\frac{\\alpha}{1 + (x/K)^n}$ yields a saddle-node bifurcation for $n>1$ in the coupled toggle ODEs $\\dot{u} = \\frac{\\alpha_1}{1+v^n}-\\gamma u$, $\\dot{v} = \\frac{\\alpha_2}{1+u^m}-\\gamma v$, while steady-state genome-scale metabolism solves the LP $\\max c^T v$ s.t. $Sv = 0$.',
+  },
+  {
+    id: 'bio-pcr-sequencing-cloning',
+    keywords: ['pcr', 'qpcr', 'amplification', 'primer', 'polymerase', 'sequencing', 'ngs', 'illumina', 'nanopore', 'gibson', 'golden gate', 'plasmid', 'cloning', 'assembly', 'dna synthesis', 'phosphoramidite', 'ct value'],
+    title: 'PCR Amplification, NGS Sequencing & Scarless DNA Assembly',
+    eli5: '**PCR** is a molecular photocopier: heat splits the DNA zipper open, two tiny bookmarks (**primers**) grab the exact paragraph you want, and a heat-proof enzyme copies it. Double it 30 times and 1 strand becomes a **billion** copies! To build custom DNA from scratch, **Golden Gate** works like magnetic puzzle pieces with unique 4-letter sticky tabs that only click together in the exact right order in one test tube.',
+    intuition: 'PCR grows target copies as $N(c) = N_0(1+E)^c$ before depleting primers and dNTPs in the plateau phase; in qPCR, every 3.32-cycle drop in $C_t$ means 10× more starting template. Short-read Illumina NGS achieves $Q30$ ($0.1\\%$ error) via reversible dye terminators, while Oxford Nanopore reads ultra-long single molecules via ionic current dips. Golden Gate uses Type IIS enzymes (BsaI) that cut outside their recognition site for one-pot scarless assembly.',
+    rigorous: 'Exponential amplification follows $N(c) = N_0(1+E)^c$ with $E \\in (0,1]$ and quantification threshold $C_t = \\log_{1+E}(N_{\\text{th}}/N_0)$. Base-calling quality encodes error probability $Q = -10\\log_{10} P_{\\text{err}}$. Scarless Golden Gate assembly exploits Type IIS restriction endonucleases whose recognition sites are excised upon ligation, driving the reaction irreversibly toward the assembled plasmid.',
+  },
+  {
+    id: 'bio-crispr-editing',
+    keywords: ['crispr', 'cas9', 'pam', 'ngg', 'sgrna', 'guide rna', 'seed', 'off-target', 'hdr', 'nhej', 'base edit', 'prime edit', 'pegRNA', 'dsb', 'double-strand break', 'cas12', 'gene editing'],
+    title: 'CRISPR-Cas9, Base Editing & Prime Editing',
+    eli5: 'Think of **CRISPR-Cas9** as a pair of GPS-guided molecular scissors. First, Cas9 patrols the DNA looking for a tiny parking sign called a **PAM** (`NGG`). Once parked, it unzips the DNA and checks if the 20-letter guide RNA matches—especially the first 8–10 **seed** letters right next to the PAM. Match? *Snip!* Even cooler: **Base Editors** swap a single DNA letter like a pencil eraser without cutting both strands, and **Prime Editing** works like a full word-processor Search-and-Replace!',
+    intuition: 'SpCas9 requires a $5\'\\text{-NGG-}3\'$ PAM to license R-loop unwinding from the PAM-proximal seed region outward, which is why mismatches in positions 1–8 abolish cleavage while distal mismatches risk off-target cuts. Double-strand breaks repair primarily via error-prone NHEJ (gene knockout) rather than precise HDR. Base editors (CBE/ABE) deaminate single bases via nickase Cas9, while Prime Editing uses reverse transcriptase + pegRNA to write arbitrary short edits without DSBs.',
+    rigorous: 'Target cleavage proceeds via PAM recognition ($5\'\\text{-NGG-}3\'$), directional R-loop zipping ($\\Delta G_{\\text{R-loop}}$), and HNH/RuvC nuclease activation. Because NHEJ outcompetes HDR in non-dividing cells, nickase-fused deaminases ($C\\cdot G\\to T\\cdot A$ or $A\\cdot T\\to G\\cdot C$) and reverse-transcriptase prime editors (PE2/PE3) avoid toxic double-strand breaks and chromosomal translocations.',
+  },
+  {
+    id: 'bio-therapeutics-mrna-pkpd',
+    keywords: ['mrna vaccine', 'lnp', 'lipid nanoparticle', 'pseudouridine', 'antibody', 'mab', 'car-t', 'cell therapy', 'pk/pd', 'pharmacokinetics', 'clearance', 'half-life', 'therapeutic window', 'ec50', 'hill', 'biologics', 'bioreactor', 'cho'],
+    title: 'mRNA-LNP, Antibodies, CAR-T & Clinical PK/PD',
+    eli5: 'An **mRNA-LNP** medicine wraps a fragile genetic recipe inside a smart soap bubble made of ionizable fat molecules: neutral in your bloodstream so it doesn’t irritate cells, then positively charged inside acidic cell compartments so it pops open and releases the recipe! Meanwhile, **PK/PD** is the art of keeping a drug in the **Goldilocks zone**—high enough to work ($\\text{MEC}$), low enough to stay safe ($\\text{MTC}$)—by tuning dose size and timing against the body’s elimination half-life ($t_{1/2}$).',
+    intuition: 'Ionizable lipids ($\\text{p}K_a \\approx 6.2\\text{–}6.5$) solve endosomal escape while $N^1$-methylpseudouridine prevents innate TLR7/8 shutdown of mRNA translation. Monoclonal antibodies achieve weeks-long half-lives via FcRn recycling, while CAR-T cells act as living drugs that expand on antigen encounter. One-compartment pharmacokinetics $C(t)=C_0 e^{-k_e t}$ with $t_{1/2} = \\ln(2)/k_e = \\ln(2) V_d / CL$ couples to an $E_{\\max}$ Hill pharmacodynamic curve.',
+    rigorous: 'In linear one-compartment PK with clearance $CL$ and volume of distribution $V_d$, elimination rate is $k_e = CL/V_d$ and steady-state trough/peak accumulation over dosing interval $\\tau$ follows $R_{\\text{acc}} = (1 - e^{-k_e\\tau})^{-1}$. Effect scales via the Hill $E_{\\max}$ model $E(C) = E_{\\max} C^\\gamma / (EC_{50}^\\gamma + C^\\gamma)$, defining the therapeutic index $TI = \\text{MTC}/\\text{MEC}$.',
+  },
+  {
+    id: 'bio-omics-epigenetics-trials',
+    keywords: ['scrna', 'single-cell', 'transcriptomics', 'umap', 'pca', 'epigenetics', 'methylation', 'histone', 'chromatin', 'atac', 'yamanaka', 'reprogramming', 'clinical trial', 'phase', 'power', 'p-value', 'hazard ratio', 'biomarker'],
+    title: 'Single-Cell Omics, Epigenetics & Clinical Trial Statistics',
+    eli5: 'Bulk RNA sequencing is like throwing a whole fruit salad into a blender and tasting the smoothie—you miss the rare blueberries! **Single-cell RNA-seq** tastes every single berry one by one inside microscopic oil droplets so you can spot rare cancer or immune cells. And **Epigenetics** is the set of sticky bookmarks on DNA telling a brain cell and a skin cell—which share the exact same DNA cookbook—which pages to read and which to lock shut!',
+    intuition: 'Droplet scRNA-seq tags every cell with a unique barcode and every transcript with a UMI to remove PCR duplicates, projecting 20,000-gene count matrices through PCA and UMAP into cell-type atlases. Chromatin accessibility (ATAC-seq) and DNA methylation control gene expression without changing base sequence, and Yamanaka factors (OSKM) reset cells to pluripotency. Clinical trials require statistical power calculations ($n \\propto (z_{\\alpha/2}+z_\\beta)^2 / \\Delta^2$) to separate true treatment effects from biological noise.',
+    rigorous: 'Single-cell UMI counts follow overdispersed negative-binomial distributions normalized via variance-stabilizing transforms before dimensionality reduction and Leiden graph clustering. Epigenetic state evolves over CpG methylation and H3K27ac/H3K27me3 histone marks. Two-arm superiority trials size cohorts via $n = 2(z_{1-\\alpha/2} + z_{1-\\beta})^2 \\sigma^2 / \\delta^2$ and evaluate survival via Cox proportional hazards.',
+  },
+  {
+    id: 'bio-ai-alphafold-biofoundry',
+    keywords: ['alphafold', 'esm', 'protein language model', 'rfdiffusion', 'proteinmpnn', 'de novo', 'evoformer', 'ipa', 'plddt', 'biofoundry', 'self-driving lab', 'bayesian optimization', 'active learning', 'dbtl', 'directed evolution', 'biosafety'],
+    title: 'AlphaFold, Generative Protein Design & Self-Driving Biofoundries',
+    eli5: 'For 50 years, figuring out a protein’s 3D shape from its letter sequence took months of X-ray experiments. **AlphaFold** solved this in minutes by reading evolution’s secret clues: if two letters always mutate together across thousands of species, they must be touching in 3D! Now **RFdiffusion** runs that process in reverse—starting from random 3D stardust and sculpting brand-new custom medicines that nature never invented, while robot **Biofoundries** run Design–Build–Test–Learn loops automatically!',
+    intuition: 'AlphaFold’s Evoformer exchanges information between Multiple Sequence Alignments (co-evolutionary couplings) and pairwise residue distances before Invariant Point Attention predicts $\\mathrm{SE}(3)$-equivariant 3D frames scored by pLDDT. De novo design reverses the arrow: RFdiffusion generates novel backbones via $\\mathrm{SE}(3)$ denoising and ProteinMPNN solves the inverse-folding sequence problem. Closed-loop Biofoundries pair liquid-handling robotics with Bayesian Optimization to search vast sequence spaces.',
+    rigorous: 'AlphaFold minimizes Frame Aligned Point Error (FAPE) with $\\mathrm{SE}(3)$-invariant attention over residue rigid frames $T_i \\in \\mathrm{SE}(3)$. Generative backbone design runs reverse diffusion on $\\mathbb{R}^3 \\times \\mathrm{SO}(3)$, conditioned on binding motifs, followed by autoregressive message-passing inverse folding (ProteinMPNN). Autonomous DBTL platforms maximize acquisition functions (e.g., Expected Improvement or UCB) over Gaussian-process surrogate fitness landscapes under strict DNA screening biosafety guardrails.',
+  },
 ];
 
 function scoreConcept(concept, queryText, chapter) {
@@ -242,6 +299,13 @@ function findGlossaryHits(text) {
 
 export function getSuggestedPrompts(chapter, domain = 'quantum') {
   if (!chapter) {
+    if (domain === 'biotech') {
+      return [
+        'ELI5 how CRISPR-Cas9 finds the exact DNA cut site',
+        'Why does a genetic Toggle Switch need Hill cooperativity n ≥ 2?',
+        'How do mRNA-LNP ionizable lipids escape the endosome?',
+      ];
+    }
     if (domain === 'robotics') {
       return [
         'ELI5 what Zero-Moment Point (ZMP) means',
@@ -272,7 +336,22 @@ export function generateBuiltInTutorReply({
   highlightedText = '',
   mode = 'eli5',
   chapter = null,
+  domain = 'quantum',
 }) {
+  const effectiveDomain = chapter?.domain || domain || 'quantum';
+  const tutorSource =
+    effectiveDomain === 'biotech'
+      ? 'Built-in Franklin Tutor'
+      : effectiveDomain === 'robotics'
+        ? 'Built-in Lagrange Tutor'
+        : 'Built-in Hilbert Tutor';
+  const labName =
+    effectiveDomain === 'biotech'
+      ? 'Biotech Lab'
+      : effectiveDomain === 'robotics'
+        ? 'Robotics Lab'
+        : 'Quantum Lab';
+
   const combinedQuery = `${highlightedText} ${prompt}`.trim();
   const lowerPrompt = prompt.toLowerCase();
 
@@ -316,20 +395,38 @@ export function generateBuiltInTutorReply({
         'Many learners assume $T_2$ (dephasing) can be longer than $2T_1$, or confuse a mixed state $\\frac{1}{2}|0\\rangle\\langle 0| + \\frac{1}{2}|1\\rangle\\langle 1|$ with the pure superposition $|+\\rangle = \\frac{|0\\rangle+|1\\rangle}{\\sqrt{2}}$. They have identical Z-basis odds, yet totally different X-basis interference!',
       'surface-code':
         'Beginners often think error correction requires "measuring" the qubit to see if it flipped. Measuring the qubit directly destroys its superposition—stabilizer codes ONLY measure multi-qubit parity checks ($Z_i Z_j$ or $X_i X_j$), diagnosing errors while learning zero about the logical state!',
+      'bio-central-dogma-proteins':
+        'Students often think every DNA point mutation breaks the protein, or that a protein folds by testing every possible shape randomly. Because the genetic code is degenerate at the 3rd wobble base, many mutations are completely silent—and folding is guided down a thermodynamic funnel rather than a random search!',
+      'bio-kinetics-circuits-fba':
+        'A classic trap is thinking a higher $K_m$ means a better enzyme, or that any two mutually repressing genes form a bistable Toggle Switch. In reality, *lower* $K_m$ means tighter half-saturation affinity, and a Toggle Switch mathematically requires nonlinear cooperativity ($n > 1$) to create two stable states!',
+      'bio-pcr-sequencing-cloning':
+        'Learners often assume a higher qPCR $C_t$ value means more starting DNA. It is the exact opposite: a *lower* $C_t$ means the signal crossed threshold sooner, indicating exponentially *more* starting template!',
+      'bio-crispr-editing':
+        'Two classic traps: thinking SpCas9 can cut any 20-bp sequence without a $5\'\\text{-NGG-}3\'$ PAM, and assuming mismatches anywhere in the 20-nt spacer matter equally. Seed-region mismatches (1–8 bp from PAM) abolish cutting, whereas distal mismatches can still cause off-target cuts!',
+      'bio-therapeutics-mrna-pkpd':
+        'Students often think doubling a drug’s dose doubles how long it stays in the body. Under first-order clearance, elimination half-life $t_{1/2} = \\ln(2) V_d / CL$ is independent of dose—doubling the dose only adds *one* extra half-life while risking toxicity above $\\text{MTC}$!',
+      'bio-omics-epigenetics-trials':
+        'A frequent mistake in scRNA-seq is treating Euclidean distances between UMAP clusters as literal gene-expression distances—UMAP preserves local neighborhoods, not global distances! Likewise, in clinical trials, $p < 0.05$ does not mean a 95% probability that the drug works.',
+      'bio-ai-alphafold-biofoundry':
+        'Beginners often treat AlphaFold as a physics simulator that solves Newton’s equations or predicts mutated stability ($\\Delta\\Delta G$) directly. AlphaFold predicts static evolutionary structures (not full conformational dynamics), which is why wet-lab DBTL validation remains essential!',
     };
     const specific =
       misconceptionMap[best.concept.id] ||
-      `In **${best.concept.title}**, the most common pitfall is reasoning with classical probability intuition instead of complex amplitudes and reversible unitaries. Always check whether phases cancel, whether states factorize, and whether measurements collapse coherence.`;
+      (effectiveDomain === 'biotech'
+        ? `In **${best.concept.title}**, the most common pitfall is reasoning qualitatively instead of checking quantitative thresholds—such as PAM/seed rules, cooperative steepness $n$, half-life $t_{1/2}$, or statistical power.`
+        : effectiveDomain === 'robotics'
+          ? `In **${best.concept.title}**, the most common pitfall is ignoring contact constraints, actuator torque saturation, or frame conventions (body vs. world frame).`
+          : `In **${best.concept.title}**, the most common pitfall is reasoning with classical probability intuition instead of complex amplitudes and reversible unitaries. Always check whether phases cancel, whether states factorize, and whether measurements collapse coherence.`);
 
     return {
-      source: 'Built-in Quantum Tutor',
+      source: tutorSource,
       mode: effectiveMode,
       heading: `Common Misconception · ${best.concept.title}`,
       body: specific,
       followUps: [
         `ELI5 ${best.concept.title}`,
         'Show me the rigorous formula',
-        'How can I test this in Quantum Lab?',
+        `How can I test this in ${labName}?`,
       ],
     };
   }
@@ -349,7 +446,7 @@ export function generateBuiltInTutorReply({
       ? `\n\n**Physical takeaway (${eqSec.aside.label}):** ${eqSec.aside.text}`
       : '';
     return {
-      source: 'Built-in Quantum Tutor',
+      source: tutorSource,
       mode: effectiveMode,
       heading: `Equation Walkthrough · Ch. ${chapter.number}`,
       body: `${intro}${eqLine}${asideLine}`,
@@ -387,7 +484,7 @@ export function generateBuiltInTutorReply({
   }
 
   return {
-    source: 'Built-in Quantum Tutor',
+    source: tutorSource,
     mode: effectiveMode,
     heading: `${modeTag} · ${best.concept.title}`,
     body: `${coreText}${extra}`,
@@ -458,22 +555,30 @@ export async function queryLiveLLM({
   const modeInstructions = {
     eli5: 'Explain like the learner is five (ELI5): use a vivid, accurate, memorable everyday analogy first, avoid jargon, keep it crystal clear and concise (2-3 short paragraphs).',
     intuition:
-      'Give clear conceptual and geometric intuition connecting physical pictures to the quantum mechanics. Use inline LaTeX ($...$) sparingly for key expressions.',
+      'Give clear conceptual and physical intuition connecting biological, mechanical, or quantum pictures to the equations. Use inline LaTeX ($...$) sparingly for key expressions.',
     rigorous:
-      'Give a mathematically rigorous graduate-level explanation with crisp inline LaTeX ($...$), exact operators, eigenvalues, and edge conditions.',
+      'Give a mathematically rigorous graduate-level explanation with crisp inline LaTeX ($...$), exact operators, kinetic/dynamical equations, and edge conditions.',
   };
+
+  const isBiotech = chapter?.domain === 'biotech' || domain === 'biotech';
+  const isRobotics = chapter?.domain === 'robotics' || domain === 'robotics';
 
   const chapterSummary = chapter
     ? `Current Lesson: Part ${chapter.trackNumeral}, Chapter ${chapter.number} — "${chapter.title}" (${chapter.subtitle}).\nObjectives: ${chapter.objectives.join('; ')}.\nKey Equations: ${chapter.sections
         .map((s) => s.equation)
         .filter(Boolean)
         .join(' | ')}`
-    : 'General Quantum Computing Study Hub context.';
+    : isBiotech
+      ? 'General Biotechnology & Synthetic Biology Study Hub context.'
+      : isRobotics
+        ? 'General Humanoid Robotics Study Hub context.'
+        : 'General Quantum Computing Study Hub context.';
 
-  const isRobotics = chapter?.domain === 'robotics' || domain === 'robotics';
-  const persona = isRobotics
-    ? 'You are Lagrange, an extraordinary humanoid robotics tutor (style: Russ Tedrake meets Marc Raibert).'
-    : 'You are Hilbert, an extraordinary quantum computing tutor (style: Richard Feynman meets Scott Aaronson).';
+  const persona = isBiotech
+    ? 'You are Franklin, an extraordinary biotechnology and synthetic biology tutor (style: Jennifer Doudna meets David Baker).'
+    : isRobotics
+      ? 'You are Lagrange, an extraordinary humanoid robotics tutor (style: Russ Tedrake meets Marc Raibert).'
+      : 'You are Hilbert, an extraordinary quantum computing tutor (style: Richard Feynman meets Scott Aaronson).';
 
   const systemPrompt = `${persona}
 ${chapterSummary}

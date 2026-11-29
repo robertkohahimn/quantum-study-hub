@@ -9,8 +9,14 @@ import {
   getRoboticsChapterById,
   getAdjacentRoboticsChapters,
 } from '../../data/roboticsCurriculum';
+import {
+  BIOTECH_TRACKS,
+  getBiotechChapterById,
+  getAdjacentBiotechChapters,
+} from '../../data/biotechCurriculum';
 import { getChapterBridge } from '../../data/quantumBridges';
 import { getRoboticsChapterBridge } from '../../data/roboticsBridges';
+import { getBiotechChapterBridge } from '../../data/biotechBridges';
 import { CIRCUIT_PRESETS } from '../../engine/quantumSimulator';
 import { MathBlock, MathInline, RichText } from '../MathFormula';
 import SelectionEli5Popover from '../SelectionEli5Popover';
@@ -29,6 +35,14 @@ import {
   IMUFusionWidget,
   RLGaitWidget,
 } from '../widgets/RoboticsWidgets';
+import {
+  CodonTranslatorWidget,
+  EnzymeKineticsWidget,
+  HillSwitchWidget,
+  PCRSimulatorWidget,
+  CrisprMismatchWidget,
+  PKPDWidget,
+} from '../widgets/BiotechWidgets';
 
 function EmbeddedPhysicsWidget({ widgetKey, theme }) {
   switch (widgetKey) {
@@ -60,6 +74,19 @@ function EmbeddedPhysicsWidget({ widgetKey, theme }) {
       return <IMUFusionWidget />;
     case 'rob-rl':
       return <RLGaitWidget />;
+    // Biotechnology Widgets
+    case 'bio-codon':
+      return <CodonTranslatorWidget />;
+    case 'bio-kinetics':
+      return <EnzymeKineticsWidget />;
+    case 'bio-hill':
+      return <HillSwitchWidget />;
+    case 'bio-pcr':
+      return <PCRSimulatorWidget />;
+    case 'bio-crispr':
+      return <CrisprMismatchWidget />;
+    case 'bio-pkpd':
+      return <PKPDWidget />;
     default:
       return null;
   }
@@ -80,6 +107,21 @@ const ROB_LAB_LABELS = {
   },
 };
 
+const BIO_LAB_LABELS = {
+  crispr: {
+    name: 'CRISPR PAM Scanner & Codon Mutation Studio',
+    desc: 'Mutate real human/microbial gene sequences base-by-base and locate SpCas9 NGG PAM cut sites live.',
+  },
+  circuit: {
+    name: 'Synthetic Gene Circuits RK4 ODE Simulator',
+    desc: 'Pulse chemical inducers to flip a Gardner Toggle Switch or tune cooperativity in a 3-gene Repressilator clock.',
+  },
+  pkpd: {
+    name: 'Clinical PK/PD Multi-Dose Regimen Studio',
+    desc: 'Tune dose, interval, half-life t₁/₂, and V_d to keep plasma concentration safely inside the Therapeutic Window.',
+  },
+};
+
 export default function LessonReader({
   domain = 'quantum',
   chapterId,
@@ -97,17 +139,33 @@ export default function LessonReader({
   theme,
 }) {
   const isRobotics = domain === 'robotics';
-  const tracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
-  const chapter = isRobotics ? getRoboticsChapterById(chapterId) : getChapterById(chapterId);
-  const { prev, next } = isRobotics
-    ? getAdjacentRoboticsChapters(chapter.id)
-    : getAdjacentChapters(chapter.id);
-  const lookupChapter = isRobotics ? getRoboticsChapterById : getChapterById;
+  const isBiotech = domain === 'biotech';
+  const tracks = isBiotech
+    ? BIOTECH_TRACKS
+    : isRobotics
+      ? ROBOTICS_TRACKS
+      : CURRICULUM_TRACKS;
+  const chapter = isBiotech
+    ? getBiotechChapterById(chapterId)
+    : isRobotics
+      ? getRoboticsChapterById(chapterId)
+      : getChapterById(chapterId);
+  const { prev, next } = isBiotech
+    ? getAdjacentBiotechChapters(chapter.id)
+    : isRobotics
+      ? getAdjacentRoboticsChapters(chapter.id)
+      : getAdjacentChapters(chapter.id);
+  const lookupChapter = isBiotech
+    ? getBiotechChapterById
+    : isRobotics
+      ? getRoboticsChapterById
+      : getChapterById;
 
-  const quantumPreset = !isRobotics
+  const quantumPreset = !isRobotics && !isBiotech
     ? CIRCUIT_PRESETS.find((p) => p.id === chapter.labPresetId)
     : null;
   const robLabMeta = isRobotics && chapter.labMode ? ROB_LAB_LABELS[chapter.labMode] : null;
+  const bioLabMeta = isBiotech && chapter.labMode ? BIO_LAB_LABELS[chapter.labMode] : null;
 
   const articleRef = useRef(null);
 
@@ -130,9 +188,11 @@ export default function LessonReader({
     }
   };
 
-  const chapterBridge = isRobotics
-    ? getRoboticsChapterBridge(chapter.id)
-    : getChapterBridge(chapter.id);
+  const chapterBridge = isBiotech
+    ? getBiotechChapterBridge(chapter.id)
+    : isRobotics
+      ? getRoboticsChapterBridge(chapter.id)
+      : getChapterBridge(chapter.id);
   const showGuided = Boolean(chapterBridge && readingMode === 'guided');
 
   useEffect(() => {
@@ -329,7 +389,9 @@ export default function LessonReader({
             const guide = showGuided ? chapterBridge.sectionGuides?.[idx] : null;
             return (
               <section key={idx} className="lesson-section">
-                <h2 className="lesson-h2">{sec.heading}</h2>
+                <h2 className="lesson-h2">
+                  <RichText text={sec.heading} />
+                </h2>
 
                 {guide?.plainEnglish && (
                   <div className="section-intuition-lead">
@@ -475,6 +537,24 @@ export default function LessonReader({
                 onClick={() => onOpenLab(chapter.labMode)}
               >
                 Open in Robotics Lab →
+              </button>
+            </div>
+          )}
+
+          {bioLabMeta && (
+            <div className="lab-callout">
+              <div>
+                <div className="lab-callout-kicker">Hands-On Biotech Workbench</div>
+                <div className="lab-callout-title">{bioLabMeta.name}</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.2rem' }}>
+                  {bioLabMeta.desc}
+                </div>
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => onOpenLab(chapter.labMode)}
+              >
+                Open in Biotech Lab →
               </button>
             </div>
           )}

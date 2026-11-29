@@ -467,6 +467,25 @@
   --vermilion-mid: rgba(222, 114, 75, 0.26);
 }
 
+/* Subtle Biotech Volume Signature Accents (Botanical Malachite & Monograph Indigo) */
+[data-domain='biotech'] {
+  --cobalt: #234c6e;
+  --cobalt-soft: rgba(35, 76, 110, 0.10);
+  --cobalt-mid: rgba(35, 76, 110, 0.20);
+  --vermilion: #1d6b52;
+  --vermilion-soft: rgba(29, 107, 82, 0.10);
+  --vermilion-mid: rgba(29, 107, 82, 0.20);
+}
+
+[data-theme='slate'][data-domain='biotech'] {
+  --cobalt: #6ba3cc;
+  --cobalt-soft: rgba(107, 163, 204, 0.14);
+  --cobalt-mid: rgba(107, 163, 204, 0.25);
+  --vermilion: #47b890;
+  --vermilion-soft: rgba(71, 184, 144, 0.14);
+  --vermilion-mid: rgba(71, 184, 144, 0.26);
+}
+
 @media (max-width: 820px) {
   .masthead-left {
     gap: 0.5rem;

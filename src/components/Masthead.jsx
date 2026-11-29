@@ -14,12 +14,20 @@ export default function Masthead({
   onToggleTheme,
 }) {
   const isRobotics = domain === 'robotics';
+  const isBiotech = domain === 'biotech';
   const pct = totalChapters > 0 ? Math.round((completedCount / totalChapters) * 100) : 0;
+
+  const brandName = isBiotech ? 'Franklin' : isRobotics ? 'Lagrange' : 'Hilbert';
+  const brandAria = isBiotech
+    ? 'Franklin Biotechnology Study Hub'
+    : isRobotics
+      ? 'Lagrange Humanoid Robotics Hub'
+      : 'Hilbert Quantum Computing Hub';
 
   const navItems = [
     { id: 'atlas', label: 'Syllabus' },
     { id: 'reader', label: 'Reader' },
-    { id: 'lab', label: isRobotics ? 'Robotics Lab' : 'Quantum Lab' },
+    { id: 'lab', label: isBiotech ? 'Biotech Lab' : isRobotics ? 'Robotics Lab' : 'Quantum Lab' },
     { id: 'reference', label: 'Reference' },
   ];
 
@@ -31,9 +39,17 @@ export default function Masthead({
             id="nav-brand-home"
             className="brand-btn"
             onClick={() => onNavigate('atlas')}
-            aria-label={isRobotics ? 'Lagrange Humanoid Robotics Hub' : 'Hilbert Quantum Computing Hub'}
+            aria-label={brandAria}
           >
-            {isRobotics ? (
+            {isBiotech ? (
+              <svg className="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M10 5 C22 10, 22 22, 10 27" stroke="var(--vermilion)" strokeWidth="2" strokeLinecap="round" />
+                <path d="M22 5 C10 10, 10 22, 22 27" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                <line x1="12" y1="9" x2="20" y2="9" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+                <line x1="10.5" y1="16" x2="21.5" y2="16" stroke="var(--vermilion)" strokeWidth="1.4" />
+                <line x1="12" y1="23" x2="20" y2="23" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+              </svg>
+            ) : isRobotics ? (
               <svg className="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                 <circle cx="16" cy="7.5" r="3" stroke="currentColor" strokeWidth="1.5" />
                 <line x1="16" y1="10.5" x2="16" y2="19.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
@@ -53,29 +69,38 @@ export default function Masthead({
               </svg>
             )}
             <span className="brand-wordmark">
-              <span className="brand-title">{isRobotics ? 'Lagrange' : 'Hilbert'}</span>
+              <span className="brand-title">{brandName}</span>
             </span>
           </button>
 
-          {/* Crisp Volume / Platform Switcher */}
+          {/* Crisp 3-Volume Platform Switcher */}
           <div className="domain-switcher" role="tablist" aria-label="Switch Study Platform">
             <button
               id="domain-switch-quantum"
-              className={`domain-btn ${!isRobotics ? 'active' : ''}`}
+              className={`domain-btn ${domain === 'quantum' ? 'active' : ''}`}
               onClick={() => onSwitchDomain('quantum')}
               role="tab"
-              aria-selected={!isRobotics}
+              aria-selected={domain === 'quantum'}
             >
               Quantum
             </button>
             <button
               id="domain-switch-robotics"
-              className={`domain-btn ${isRobotics ? 'active' : ''}`}
+              className={`domain-btn ${domain === 'robotics' ? 'active' : ''}`}
               onClick={() => onSwitchDomain('robotics')}
               role="tab"
-              aria-selected={isRobotics}
+              aria-selected={domain === 'robotics'}
             >
               Humanoid
+            </button>
+            <button
+              id="domain-switch-biotech"
+              className={`domain-btn ${domain === 'biotech' ? 'active' : ''}`}
+              onClick={() => onSwitchDomain('biotech')}
+              role="tab"
+              aria-selected={domain === 'biotech'}
+            >
+              Biotech
             </button>
           </div>
         </div>
