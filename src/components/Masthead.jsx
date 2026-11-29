@@ -12,6 +12,9 @@ export default function Masthead({
   onNavigate,
   completedCount,
   totalChapters,
+  notesCount,
+  notebookOpen,
+  onToggleNotebook,
   theme,
   onToggleTheme,
 }) {
@@ -103,6 +106,15 @@ export default function Masthead({
               />
             </span>
           </div>
+
+          <button
+            id="masthead-notes-btn"
+            className={`theme-toggle ${notebookOpen ? 'active-note-btn' : ''}`}
+            onClick={onToggleNotebook}
+            title="Open Study Notebook (Shortcut: N)"
+          >
+            <span>✎ Notes{notesCount > 0 ? ` · ${notesCount}` : ''}</span>
+          </button>
 
           <button
             id="theme-toggle-btn"

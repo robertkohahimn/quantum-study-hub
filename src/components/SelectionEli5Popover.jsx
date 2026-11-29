@@ -47,7 +47,7 @@ export default function SelectionEli5Popover({
     }
 
     // Clamp horizontally within viewport
-    const popoverWidth = 268;
+    const popoverWidth = 340;
     const rawLeft = rect.left + rect.width / 2;
     const clampedLeft = Math.max(
       popoverWidth / 2 + 12,
@@ -129,6 +129,15 @@ export default function SelectionEli5Popover({
         title="Attach this passage and ask the Tutor your own question"
       >
         Ask Tutor
+      </button>
+      <span className="sel-pop-div" aria-hidden="true" />
+      <button
+        id="popover-btn-note"
+        className="sel-pop-btn note"
+        onClick={() => trigger('note')}
+        title="Clip this passage straight into your Study Notebook"
+      >
+        + Note
       </button>
     </div>
   );

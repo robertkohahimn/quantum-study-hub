@@ -19,9 +19,11 @@ function loadAiSettings() {
 export default function FloatingTutorPanel({
   ref,
   isOpen,
+  hideFab,
   onToggleOpen,
   chapter,
   activeView,
+  onSaveToNotes,
 }) {
   const savedCfg = loadAiSettings();
 
@@ -32,6 +34,7 @@ export default function FloatingTutorPanel({
   const [apiKey, setApiKey] = useState(savedCfg.apiKey || '');
 
   const [messages, setMessages] = useState([]);
+  const [savedMsgIds, setSavedMsgIds] = useState(() => new Set());
   const [attachedQuote, setAttachedQuote] = useState('');
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
@@ -178,6 +181,7 @@ export default function FloatingTutorPanel({
       : 'Built-in';
 
   if (!isOpen) {
+    if (hideFab) return null;
     return (
       <button
         id="floating-tutor-fab"
@@ -363,6 +367,30 @@ export default function FloatingTutorPanel({
                 {msg.role === 'assistant' && msg.heading && (
                   <div className="tutor-msg-heading">
                     <span>{msg.heading}</span>
+                    {onSaveToNotes && (
+                      <button
+                        className={`tutor-save-note-btn ${
+                          savedMsgIds.has(msg.id) ? 'saved' : ''
+                        }`}
+                        disabled={savedMsgIds.has(msg.id)}
+                        onClick={() => {
+                          onSaveToNotes({
+                            chapterId: chapter ? chapter.id : null,
+                            tag: 'tutor',
+                            quote: '',
+                            body: `**${msg.heading}**\n\n${msg.text}`,
+                          });
+                          setSavedMsgIds((prev) => {
+                            const next = new Set(prev);
+                            next.add(msg.id);
+                            return next;
+                          });
+                        }}
+                        title="Save this Tutor explanation to your Study Notebook"
+                      >
+                        {savedMsgIds.has(msg.id) ? '✓ Saved' : '+ Save to Notes'}
+                      </button>
+                    )}
                   </div>
                 )}
 

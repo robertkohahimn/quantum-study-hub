@@ -18,6 +18,8 @@ An interactive treatise and exact multi-qubit statevector laboratory for studyin
   - 16 single- and multi-qubit gates (`H, X, Y, Z, S, S†, T, T†, √X, Rx, Ry, Rz, CNOT, CZ, SWAP, Toffoli`)
   - 9 curated algorithm presets (Bell $|\Phi^+\rangle$, GHZ-3, Superdense Coding, Quantum Teleportation, Deutsch–Jozsa, Grover Search, 3-Qubit QFT, 3-Qubit Bit-Flip Error Correction)
   - Step-by-step time-slice scrubber, amplitude phase discs, partial-trace Bloch spheres with purity $\mathrm{Tr}(\rho^2)$ & von Neumann entropy $S(\rho)$, Monte Carlo shot sampler, and OpenQASM 2.0 exporter
+- **Highlight-to-ELI5 & Floating AI Tutor**: Highlight any lesson passage to open a floating toolbar (`ELI5`, `Intuition`, `Ask Tutor`, `+ Note`), or open the docked lesson-aware AI Tutor panel (built-in instant engine + optional BYOK Gemini/OpenAI API key support).
+- **Margin Study Notebook (`N` shortcut)**: Slide-over notebook with quick quantum math symbol insertion, live KaTeX preview, one-click lesson quote clipping, one-click saving of AI Tutor answers, tag filtering (`Insight`, `Formula`, `Question`, `Highlight`, `Tutor`), global search, and Markdown (`.md`) export.
 - **Reference Compendium & Study Ledger**: Interactive gate matrix inspector, 28-term searchable quantum glossary, Socratic concept checks, active recall flashcards, and persistent local mastery tracking.
 
 ## Local Development

@@ -47,6 +47,8 @@ export default function LessonReader({
   onMarkCheckSolved,
   onOpenLab,
   onHighlightAction,
+  noteCountsByChapter,
+  onOpenNotes,
   theme,
 }) {
   const chapter = getChapterById(chapterId);
@@ -63,6 +65,7 @@ export default function LessonReader({
 
   const isDone = completedChapters.has(chapter.id);
   const isBookmarked = bookmarks.has(chapter.id);
+  const chNoteCount = noteCountsByChapter?.[chapter.id] || 0;
 
   const handleSelectOption = (check, optionIndex) => {
     setSelectedAnswers((prevMap) => ({ ...prevMap, [check.id]: optionIndex }));
@@ -87,6 +90,7 @@ export default function LessonReader({
             {track.chapters.map((ch) => {
               const active = ch.id === chapter.id;
               const done = completedChapters.has(ch.id);
+              const hasNotes = (noteCountsByChapter?.[ch.id] || 0) > 0;
               return (
                 <button
                   key={ch.id}
@@ -97,7 +101,17 @@ export default function LessonReader({
                     {String(ch.number).padStart(2, '0')}
                   </span>
                   <span>{ch.title}</span>
-                  {done && <span className="sidebar-check" aria-label="Mastered">✓</span>}
+                  <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: '0.28rem', flexShrink: 0 }}>
+                    {hasNotes && (
+                      <span
+                        style={{ color: 'var(--ochre)', fontSize: '0.74rem' }}
+                        title="Chapter has saved study notes"
+                      >
+                        ✎
+                      </span>
+                    )}
+                    {done && <span className="sidebar-check" style={{ marginLeft: 0 }} aria-label="Mastered">✓</span>}
+                  </span>
                 </button>
               );
             })}
@@ -117,13 +131,23 @@ export default function LessonReader({
               <span>
                 Part {chapter.trackNumeral} · Chapter {chapter.number} · {chapter.trackTitle}
               </span>
-              <button
-                id="bookmark-chapter-btn"
-                className="btn btn-ghost btn-sm mono"
-                onClick={() => onToggleBookmark(chapter.id)}
-              >
-                {isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
-              </button>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <button
+                  id="chapter-notes-btn"
+                  className="btn btn-ghost btn-sm mono"
+                  onClick={onOpenNotes}
+                  title="Open Margin Study Notebook (Press N)"
+                >
+                  ✎ Notes{chNoteCount > 0 ? ` (${chNoteCount})` : ''}
+                </button>
+                <button
+                  id="bookmark-chapter-btn"
+                  className="btn btn-ghost btn-sm mono"
+                  onClick={() => onToggleBookmark(chapter.id)}
+                >
+                  {isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
+                </button>
+              </div>
             </div>
 
             <h1 className="chapter-h1">{chapter.title}</h1>
@@ -146,7 +170,7 @@ export default function LessonReader({
               )}
               <span>·</span>
               <span className="eli5-hint-inline">
-                Highlight any passage for ELI5
+                Highlight any passage for ELI5 or + Note
               </span>
             </div>
 

@@ -2029,3 +2029,411 @@ input[type='range'] {
     bottom: 0.85rem;
   }
 }
+
+/* ==========================================================================
+   Margin Study Notebook Drawer & Save-to-Notes Integrations
+   ========================================================================== */
+
+.active-note-btn {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+
+.active-note-btn:hover {
+  color: var(--bg-surface);
+}
+
+.sel-pop-btn.note {
+  color: #f3d28e;
+  font-weight: 600;
+}
+
+.tutor-msg-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tutor-save-note-btn {
+  background: transparent;
+  border: 1px solid var(--border-medium);
+  border-radius: 3px;
+  padding: 0.14rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  transition: all var(--dur-fast) ease;
+}
+
+.tutor-save-note-btn:hover:not(:disabled) {
+  border-color: var(--ochre);
+  color: var(--ochre);
+}
+
+.tutor-save-note-btn.saved {
+  border-color: var(--malachite);
+  color: var(--malachite);
+  background: var(--malachite-soft);
+}
+
+/* Slide-Over Margin Notebook Drawer */
+.notebook-drawer {
+  position: fixed;
+  top: 58px;
+  right: 0;
+  bottom: 0;
+  z-index: 255;
+  width: 440px;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -12px 0 36px rgba(23, 22, 20, 0.12);
+  animation: slideInRight 170ms var(--ease-out);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.notebook-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--bg-recessed);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.notebook-header > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.notebook-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.notebook-glyph {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  background: var(--ochre);
+  color: #fff;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notebook-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notebook-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-tertiary);
+  margin-top: 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.notebook-controls {
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--bg-surface);
+}
+
+.notebook-tag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.nb-tag-filter {
+  background: transparent;
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-secondary);
+  transition: all var(--dur-fast) ease;
+}
+
+.nb-tag-filter:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.nb-tag-filter.active {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+
+.notebook-search {
+  width: 100%;
+  padding: 0.44rem 0.68rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-elevated);
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.notebook-search:focus {
+  outline: none;
+  border-color: var(--vermilion);
+}
+
+/* Composer */
+.notebook-composer {
+  padding: 0.78rem 1rem;
+  background: var(--bg-recessed);
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.notebook-composer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.nb-tag-picker {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.nb-pick-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: 3px;
+  padding: 0.18rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-secondary);
+}
+
+.nb-pick-btn.active {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+
+.quick-math-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  margin-bottom: 0.48rem;
+}
+
+.qmath-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  padding: 0.16rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--cobalt);
+  transition: all 100ms ease;
+}
+
+.qmath-btn:hover {
+  border-color: var(--cobalt);
+  background: var(--cobalt-soft);
+}
+
+.notebook-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 70px;
+  padding: 0.58rem 0.72rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-elevated);
+  font-family: var(--font-sans);
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.notebook-textarea:focus {
+  outline: none;
+  border-color: var(--vermilion);
+}
+
+.notebook-preview-box {
+  min-height: 70px;
+  padding: 0.58rem 0.72rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.notebook-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Saved Note Cards */
+.notebook-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.notebook-empty {
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+}
+
+.note-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.95rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.note-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.note-tag-pill {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 3px;
+  font-weight: 600;
+  background: var(--bg-recessed);
+  color: var(--ink-secondary);
+}
+
+.note-tag-pill.insight {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.note-tag-pill.formula {
+  background: var(--malachite-soft);
+  color: var(--malachite);
+}
+
+.note-tag-pill.question {
+  background: var(--vermilion-soft);
+  color: var(--vermilion);
+}
+
+.note-tag-pill.highlight {
+  background: var(--ochre-soft);
+  color: var(--ochre);
+}
+
+.note-tag-pill.tutor {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.note-ch-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-time {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-tertiary);
+}
+
+.note-card-actions {
+  display: flex;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.note-quote {
+  margin: 0 0 0.55rem;
+  padding: 0.48rem 0.68rem;
+  background: var(--bg-recessed);
+  border-left: 2.5px solid var(--ochre);
+  border-radius: 0 3px 3px 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.note-card-body {
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--ink-primary);
+}
+
+.note-add-caption-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+}
+
+.note-add-caption-btn:hover {
+  color: var(--vermilion);
+}
