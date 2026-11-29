@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Hilbert Layout Architecture — Editorial Grids, Masthead & Responsive Shells
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Masthead */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.masthead-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.brand-edition {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.masthead-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  border-radius: var(--radius-sm);
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.nav-tab:hover {
+  color: var(--ink-primary);
+  background: var(--bg-recessed);
+}
+
+.nav-tab.active {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: -10px;
+  height: 2px;
+  background: var(--vermilion);
+}
+
+.masthead-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.progress-pill-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.progress-bar-mini {
+  width: 56px;
+  height: 4px;
+  background: var(--bg-recessed-deep);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-mini-fill {
+  height: 100%;
+  background: var(--malachite);
+  transition: width 320ms var(--ease-out);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 0.32rem 0.62rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+/* Main View Container */
+.main-content {
+  flex: 1;
+}
+
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Home / Atlas Hero */
+.hero-band {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 3.5rem 0 3.25rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hero-kicker::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--vermilion);
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 4.6vw, 4.15rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  color: var(--ink-primary);
+  margin-bottom: 1.35rem;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--vermilion);
+  font-weight: 400;
+}
+
+.hero-lede {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  max-width: 54ch;
+  margin-bottom: 2rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.25rem;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-hairline);
+  max-width: 520px;
+}
+
+.hero-metric-val {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.hero-metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-tertiary);
+  margin-top: 0.25rem;
+}
+
+/* Atlas Section */
+.atlas-section {
+  padding: 3rem 0 4.5rem;
+}
+
+.atlas-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-strong);
+  margin-bottom: 2.25rem;
+}
+
+.atlas-heading {
+  font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+  font-weight: 400;
+}
+
+.atlas-sub {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  margin-top: 0.35rem;
+}
+
+/* Reader Layout */
+.reader-layout {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: calc(100vh - 58px);
+}
+
+.reader-sidebar {
+  border-right: 1px solid var(--border-hairline);
+  padding: 1.75rem 1.25rem 3rem 1.5rem;
+  background: color-mix(in srgb, var(--bg-surface) 60%, var(--bg-canvas));
+  position: sticky;
+  top: 58px;
+  height: calc(100vh - 58px);
+  overflow-y: auto;
+}
+
+.reader-main {
+  padding: 2.5rem 3rem 5rem;
+  min-width: 0;
+}
+
+.reader-article {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Quantum Lab Layout */
+.lab-layout {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+}
+
+.lab-analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+/* Reference Layout */
+.reference-layout {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border-hairline);
+  padding: 1.75rem 1.5rem;
+  margin-top: auto;
+}
+
+.site-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 1rem 1.5rem;
+  }
+
+  .reader-main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lab-analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .masthead-inner {
+    padding: 0 1rem;
+  }
+
+  .brand-edition,
+  .progress-pill-inline {
+    display: none;
+  }
+
+  .nav-tab {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  .hero-band {
+    padding: 2.25rem 0 2.5rem;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+}
