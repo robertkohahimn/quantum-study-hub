@@ -9,8 +9,9 @@ import {
   getRoboticsChapterById,
   getAdjacentRoboticsChapters,
 } from '../../data/roboticsCurriculum';
+import { getChapterBridge } from '../../data/quantumBridges';
 import { CIRCUIT_PRESETS } from '../../engine/quantumSimulator';
-import { MathBlock, RichText } from '../MathFormula';
+import { MathBlock, MathInline, RichText } from '../MathFormula';
 import SelectionEli5Popover from '../SelectionEli5Popover';
 import PhasorInterferenceWidget from '../widgets/PhasorInterferenceWidget';
 import BlochExplorerWidget from '../widgets/BlochExplorerWidget';
@@ -111,6 +112,25 @@ export default function LessonReader({
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [revealedCards, setRevealedCards] = useState({});
+  const [readingMode, setReadingMode] = useState(() => {
+    try {
+      return localStorage.getItem('hilbert_reading_mode') || 'guided';
+    } catch {
+      return 'guided';
+    }
+  });
+
+  const handleReadingMode = (mode) => {
+    setReadingMode(mode);
+    try {
+      localStorage.setItem('hilbert_reading_mode', mode);
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  const chapterBridge = !isRobotics ? getChapterBridge(chapter.id) : null;
+  const showGuided = Boolean(chapterBridge && readingMode === 'guided');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -188,7 +208,29 @@ export default function LessonReader({
               <span>
                 Part {chapter.trackNumeral} · Chapter {chapter.number} · {chapter.trackTitle}
               </span>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                {chapterBridge && (
+                  <div className="reading-mode-toggle" role="tablist" aria-label="Reading depth mode">
+                    <button
+                      id="reading-mode-guided"
+                      type="button"
+                      className={`reading-mode-btn ${readingMode === 'guided' ? 'active' : ''}`}
+                      onClick={() => handleReadingMode('guided')}
+                      title="Show Intuition Bridges, Symbol Decoders, Worked Examples & Misconceptions"
+                    >
+                      Guided
+                    </button>
+                    <button
+                      id="reading-mode-compact"
+                      type="button"
+                      className={`reading-mode-btn ${readingMode === 'compact' ? 'active' : ''}`}
+                      onClick={() => handleReadingMode('compact')}
+                      title="Compact formula & formal derivation reference view"
+                    >
+                      Compact
+                    </button>
+                  </div>
+                )}
                 <button
                   id="chapter-notes-btn"
                   className="btn btn-ghost btn-sm mono"
@@ -241,40 +283,157 @@ export default function LessonReader({
                 ))}
               </ul>
             </div>
+
+            {/* Before the Math — Intuition Bridge Card */}
+            {showGuided && chapterBridge.bridge && (
+              <section className="bridge-card" aria-label="Intuition Bridge">
+                <div className="bridge-card-header">
+                  <span className="bridge-card-kicker">Before the Math · Intuition Bridge</span>
+                  {chapterBridge.prereqAnchor && (
+                    <span className="bridge-prereq-pill">
+                      Assumes: {chapterBridge.prereqAnchor}
+                    </span>
+                  )}
+                </div>
+                <div className="bridge-rows">
+                  <div className="bridge-row">
+                    <div className="bridge-row-label">From Uni Math / CS</div>
+                    <div className="bridge-row-body">
+                      <RichText text={chapterBridge.bridge.fromWhatYouKnow} />
+                    </div>
+                  </div>
+                  <div className="bridge-row">
+                    <div className="bridge-row-label">Mental Model</div>
+                    <div className="bridge-row-body">
+                      <RichText text={chapterBridge.bridge.mentalModel} />
+                    </div>
+                  </div>
+                  <div className="bridge-row">
+                    <div className="bridge-row-label">Why It Matters</div>
+                    <div className="bridge-row-body">
+                      <RichText text={chapterBridge.bridge.whyNow} />
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
           </header>
 
-          {/* Prose Sections with KaTeX & Side Notes */}
-          {chapter.sections.map((sec, idx) => (
-            <section key={idx} className="lesson-section">
-              <h2 className="lesson-h2">{sec.heading}</h2>
+          {/* Prose Sections with Plain-English Lead-ins, KaTeX, Symbol Decoders & Side Notes */}
+          {chapter.sections.map((sec, idx) => {
+            const guide = showGuided ? chapterBridge.sectionGuides?.[idx] : null;
+            return (
+              <section key={idx} className="lesson-section">
+                <h2 className="lesson-h2">{sec.heading}</h2>
 
-              {sec.paragraphs.map((p, pi) => (
-                <p key={pi} className="lesson-p">
-                  <RichText text={p} />
-                </p>
-              ))}
+                {guide?.plainEnglish && (
+                  <div className="section-intuition-lead">
+                    <div className="section-intuition-label">In Plain English</div>
+                    <div className="section-intuition-text">
+                      <RichText text={guide.plainEnglish} />
+                    </div>
+                  </div>
+                )}
 
-              {sec.equation && <MathBlock tex={sec.equation} />}
-
-              {sec.aside && (
-                <aside className="tufte-aside">
-                  <div className="tufte-aside-label">{sec.aside.label}</div>
-                  <div className="tufte-aside-text">{sec.aside.text}</div>
-                </aside>
-              )}
-
-              {sec.paragraphsAfter &&
-                sec.paragraphsAfter.map((p, pi) => (
-                  <p key={`after-${pi}`} className="lesson-p">
+                {sec.paragraphs.map((p, pi) => (
+                  <p key={pi} className="lesson-p">
                     <RichText text={p} />
                   </p>
                 ))}
 
-              {idx === 0 && chapter.widget && (
-                <EmbeddedPhysicsWidget widgetKey={chapter.widget} theme={theme} />
-              )}
+                {sec.equation && <MathBlock tex={sec.equation} />}
+
+                {sec.equation && guide?.symbols && guide.symbols.length > 0 && (
+                  <div className="symbol-decoder" aria-label="Equation Symbol Guide">
+                    <div className="symbol-decoder-title">Decode Every Symbol</div>
+                    <div className="symbol-decoder-list">
+                      {guide.symbols.map((item, si) => (
+                        <div key={si} className="symbol-decoder-row">
+                          <div className="symbol-decoder-sym">
+                            <MathInline tex={item.sym} />
+                          </div>
+                          <div className="symbol-decoder-meaning">
+                            <span className="symbol-decoder-reads">{item.reads}</span>
+                            <RichText text={item.meaning} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {sec.aside && (
+                  <aside className="tufte-aside">
+                    <div className="tufte-aside-label">{sec.aside.label}</div>
+                    <div className="tufte-aside-text">
+                      <RichText text={sec.aside.text} />
+                    </div>
+                  </aside>
+                )}
+
+                {sec.paragraphsAfter &&
+                  sec.paragraphsAfter.map((p, pi) => (
+                    <p key={`after-${pi}`} className="lesson-p">
+                      <RichText text={p} />
+                    </p>
+                  ))}
+
+                {idx === 0 && chapter.widget && (
+                  <EmbeddedPhysicsWidget widgetKey={chapter.widget} theme={theme} />
+                )}
+              </section>
+            );
+          })}
+
+          {/* Worked Numerical Example */}
+          {showGuided && chapterBridge.workedExample && (
+            <section className="worked-example-card" aria-label="Worked Numerical Example">
+              <div className="worked-example-header">
+                <div className="worked-example-kicker">Worked Example · Real Numbers, Step by Step</div>
+                <div className="worked-example-title">{chapterBridge.workedExample.title}</div>
+              </div>
+              <div className="worked-example-body">
+                <p className="worked-example-setup">
+                  <RichText text={chapterBridge.workedExample.setup} />
+                </p>
+                <div className="worked-steps">
+                  {chapterBridge.workedExample.steps.map((st, si) => (
+                    <div key={si} className="worked-step">
+                      <div className="worked-step-num">
+                        {String(si + 1).padStart(2, '0')}
+                      </div>
+                      <div>
+                        <div className="worked-step-label">
+                          <RichText text={st.label} />
+                        </div>
+                        <div className="worked-step-detail">
+                          <RichText text={st.detail} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="worked-example-takeaway">
+                  <strong>Takeaway: </strong>
+                  <RichText text={chapterBridge.workedExample.takeaway} />
+                </div>
+              </div>
             </section>
-          ))}
+          )}
+
+          {/* Common Misconception Buster */}
+          {showGuided && chapterBridge.misconception && (
+            <aside className="misconception-card" aria-label="Common Misconception">
+              <div className="misconception-kicker">Watch Out · Common Misconception</div>
+              <div className="misconception-myth">
+                <RichText text={chapterBridge.misconception.myth} />
+              </div>
+              <div className="misconception-reality">
+                <strong>Reality: </strong>
+                <RichText text={chapterBridge.misconception.reality} />
+              </div>
+            </aside>
+          )}
 
           {/* Direct Lab Experiment Launch */}
           {quantumPreset && (

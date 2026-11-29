@@ -44,7 +44,7 @@ export function MathInline({ tex }) {
 export function RichText({ text }) {
   const parts = useMemo(() => {
     const tokens = [];
-    const regex = /(\$[^$]+\$|\*\*[^*]+\*\*)/g;
+    const regex = /(\$[^$]+\$|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g;
     let lastIndex = 0;
     let match;
 
@@ -57,6 +57,10 @@ export function RichText({ text }) {
         tokens.push({ type: 'math', value: token.slice(1, -1) });
       } else if (token.startsWith('**') && token.endsWith('**')) {
         tokens.push({ type: 'bold', value: token.slice(2, -2) });
+      } else if (token.startsWith('*') && token.endsWith('*')) {
+        tokens.push({ type: 'italic', value: token.slice(1, -1) });
+      } else if (token.startsWith('`') && token.endsWith('`')) {
+        tokens.push({ type: 'code', value: token.slice(1, -1) });
       }
       lastIndex = regex.lastIndex;
     }
@@ -74,7 +78,28 @@ export function RichText({ text }) {
           return <MathInline key={idx} tex={part.value} />;
         }
         if (part.type === 'bold') {
-          return <strong key={idx}>{part.value}</strong>;
+          const inner = part.value.split(/(\$[^$]+\$)/g);
+          return (
+            <strong key={idx}>
+              {inner.map((seg, si) =>
+                seg.startsWith('$') && seg.endsWith('$') ? (
+                  <MathInline key={si} tex={seg.slice(1, -1)} />
+                ) : (
+                  <React.Fragment key={si}>{seg}</React.Fragment>
+                )
+              )}
+            </strong>
+          );
+        }
+        if (part.type === 'italic') {
+          return <em key={idx}>{part.value}</em>;
+        }
+        if (part.type === 'code') {
+          return (
+            <code key={idx} className="inline-code-pill">
+              {part.value}
+            </code>
+          );
         }
         return <React.Fragment key={idx}>{part.value}</React.Fragment>;
       })}
