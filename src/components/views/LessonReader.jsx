@@ -4,6 +4,11 @@ import {
   getChapterById,
   getAdjacentChapters,
 } from '../../data/curriculum';
+import {
+  ROBOTICS_TRACKS,
+  getRoboticsChapterById,
+  getAdjacentRoboticsChapters,
+} from '../../data/roboticsCurriculum';
 import { CIRCUIT_PRESETS } from '../../engine/quantumSimulator';
 import { MathBlock, RichText } from '../MathFormula';
 import SelectionEli5Popover from '../SelectionEli5Popover';
@@ -14,9 +19,18 @@ import CHSHWidget from '../widgets/CHSHWidget';
 import GroverWidget from '../widgets/GroverWidget';
 import DecoherenceWidget from '../widgets/DecoherenceWidget';
 import SurfaceCodeWidget from '../widgets/SurfaceCodeWidget';
+import {
+  RotationQuaternionWidget,
+  ArmIKWidget,
+  PIDImpedanceWidget,
+  ZMPBalanceWidget,
+  IMUFusionWidget,
+  RLGaitWidget,
+} from '../widgets/RoboticsWidgets';
 
 function EmbeddedPhysicsWidget({ widgetKey, theme }) {
   switch (widgetKey) {
+    // Quantum Widgets
     case 'phasor':
       return <PhasorInterferenceWidget />;
     case 'bloch':
@@ -31,12 +45,41 @@ function EmbeddedPhysicsWidget({ widgetKey, theme }) {
       return <DecoherenceWidget theme={theme} />;
     case 'surface-code':
       return <SurfaceCodeWidget />;
+    // Humanoid Robotics Widgets
+    case 'rob-rotation':
+      return <RotationQuaternionWidget />;
+    case 'rob-ik':
+      return <ArmIKWidget />;
+    case 'rob-pid':
+      return <PIDImpedanceWidget />;
+    case 'rob-zmp':
+      return <ZMPBalanceWidget theme={theme} />;
+    case 'rob-imu':
+      return <IMUFusionWidget />;
+    case 'rob-rl':
+      return <RLGaitWidget />;
     default:
       return null;
   }
 }
 
+const ROB_LAB_LABELS = {
+  balance: {
+    name: 'Whole-Body Balance & Joint Torques Rig',
+    desc: 'Adjust ankle, knee, hip, and arm joints to inspect CoM, ZMP stability margin, and gravity torques.',
+  },
+  ik: {
+    name: '3-Link Arm Jacobian IK Studio',
+    desc: 'Click or drag end-effector targets to inspect live 2×3 Jacobians, singularity damping λ, and manipulability.',
+  },
+  gait: {
+    name: 'LIPM Walking & Push-Recovery Simulator',
+    desc: 'Shove the walking biped forward or backward and watch Capture Point (ξ) footstep recovery live.',
+  },
+};
+
 export default function LessonReader({
+  domain = 'quantum',
   chapterId,
   onSelectChapter,
   completedChapters,
@@ -51,9 +94,19 @@ export default function LessonReader({
   onOpenNotes,
   theme,
 }) {
-  const chapter = getChapterById(chapterId);
-  const { prev, next } = getAdjacentChapters(chapter.id);
-  const preset = CIRCUIT_PRESETS.find((p) => p.id === chapter.labPresetId);
+  const isRobotics = domain === 'robotics';
+  const tracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
+  const chapter = isRobotics ? getRoboticsChapterById(chapterId) : getChapterById(chapterId);
+  const { prev, next } = isRobotics
+    ? getAdjacentRoboticsChapters(chapter.id)
+    : getAdjacentChapters(chapter.id);
+  const lookupChapter = isRobotics ? getRoboticsChapterById : getChapterById;
+
+  const quantumPreset = !isRobotics
+    ? CIRCUIT_PRESETS.find((p) => p.id === chapter.labPresetId)
+    : null;
+  const robLabMeta = isRobotics && chapter.labMode ? ROB_LAB_LABELS[chapter.labMode] : null;
+
   const articleRef = useRef(null);
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
@@ -82,7 +135,7 @@ export default function LessonReader({
     <div className="reader-layout">
       {/* Left Curriculum Sidebar */}
       <aside className="reader-sidebar" aria-label="Chapter Navigation">
-        {CURRICULUM_TRACKS.map((track) => (
+        {tracks.map((track) => (
           <div key={track.id} className="sidebar-part-group">
             <div className="sidebar-part-label">
               Part {track.numeral} · {track.title}
@@ -110,7 +163,11 @@ export default function LessonReader({
                         ✎
                       </span>
                     )}
-                    {done && <span className="sidebar-check" style={{ marginLeft: 0 }} aria-label="Mastered">✓</span>}
+                    {done && (
+                      <span className="sidebar-check" style={{ marginLeft: 0 }} aria-label="Mastered">
+                        ✓
+                      </span>
+                    )}
                   </span>
                 </button>
               );
@@ -163,7 +220,7 @@ export default function LessonReader({
                   <span>
                     Builds on Ch.{' '}
                     {chapter.prerequisites
-                      .map((pid) => getChapterById(pid).number)
+                      .map((pid) => lookupChapter(pid).number)
                       .join(', ')}
                   </span>
                 </>
@@ -213,28 +270,45 @@ export default function LessonReader({
                   </p>
                 ))}
 
-              {/* Insert Interactive Figure after the first section for peak pedagogical timing */}
               {idx === 0 && chapter.widget && (
                 <EmbeddedPhysicsWidget widgetKey={chapter.widget} theme={theme} />
               )}
             </section>
           ))}
 
-          {/* Direct Quantum Lab Experiment Launch */}
-          {preset && (
+          {/* Direct Lab Experiment Launch */}
+          {quantumPreset && (
             <div className="lab-callout">
               <div>
                 <div className="lab-callout-kicker">Hands-On Circuit Experiment</div>
-                <div className="lab-callout-title">{preset.name}</div>
+                <div className="lab-callout-title">{quantumPreset.name}</div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.2rem' }}>
                   Inspect amplitudes, phase discs, and reduced Bloch spheres step-by-step.
                 </div>
               </div>
               <button
                 className="btn btn-primary btn-sm"
-                onClick={() => onOpenLab(preset.id)}
+                onClick={() => onOpenLab(quantumPreset.id)}
               >
                 Open in Quantum Lab →
+              </button>
+            </div>
+          )}
+
+          {robLabMeta && (
+            <div className="lab-callout">
+              <div>
+                <div className="lab-callout-kicker">Hands-On Robotics Workbench</div>
+                <div className="lab-callout-title">{robLabMeta.name}</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.2rem' }}>
+                  {robLabMeta.desc}
+                </div>
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => onOpenLab(chapter.labMode)}
+              >
+                Open in Robotics Lab →
               </button>
             </div>
           )}
@@ -389,7 +463,7 @@ export default function LessonReader({
                 </button>
               ) : (
                 <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--malachite)' }}>
-                  End of Treatise · Volume I
+                  {isRobotics ? 'End of Treatise · Volume II' : 'End of Treatise · Volume I'}
                 </span>
               )}
             </div>

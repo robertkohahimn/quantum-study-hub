@@ -7,6 +7,9 @@
  */
 
 import { GLOSSARY_TERMS } from '../data/referenceData';
+import { ROBOTICS_GLOSSARY } from '../data/roboticsReferenceData';
+
+const ALL_GLOSSARY = [...GLOSSARY_TERMS, ...ROBOTICS_GLOSSARY];
 
 const CONCEPT_KB = [
   {
@@ -153,6 +156,63 @@ const CONCEPT_KB = [
     intuition: 'Kitaev’s surface code needs only 2D nearest-neighbor wires and achieves a ~1% threshold. Below threshold, logical failure shrinks exponentially as $(p/p_{\\text{th}})^{(d+1)/2}$ because an undetected logical error must form an unbroken chain spanning opposite borders. Since Eastin–Knill forbids universal transversal gates, fault-tolerant machines combine lattice surgery (Clifford) with magic-state factories (logical $T$).',
     rigorous: 'A rotated distance-$d$ surface code encodes $k=1$ logical qubit in $d^2$ data qubits and $d^2-1$ measure ancillas with weight-4 bulk $X^{\\otimes 4}/Z^{\\otimes 4}$ stabilizers. Logical operators $X_L, Z_L$ are non-trivial boundary-to-boundary strings ($X_L Z_L = -Z_L X_L$). Decoding pairs $-1$ defects via MWPM; non-Clifford $T$ gates are injected via magic-state distillation.',
   },
+  // ---- Humanoid Robotics Concept Knowledge Base ----
+  {
+    id: 'rob-so3-quaternions',
+    keywords: ['so(3)', 'quaternion', 'gimbal lock', 'euler', 'roll', 'pitch', 'yaw', 'rotation matrix', 'se(3)', 'homogeneous', 'screw', 'twist', 'wrench', 'poe'],
+    title: '3D Rotations, Quaternions & SE(3)',
+    eli5: 'Imagine steering a toy airplane with three separate hinges (roll, pitch, yaw). If you point the nose straight up to the ceiling (90° pitch), two of the hinges line up on top of each other—suddenly you lose a steering direction! That’s **gimbal lock**. A **unit quaternion** skips the three nested hinges and simply says: "pick one arrow in 3D space and spin around it by angle $\\theta$"—so a humanoid can do a full backflip without ever getting stuck!',
+    intuition: 'Rotation matrices $R \\in SO(3)$ satisfy $R^T R = I$ so inverting an orientation is just a transpose. Combining $R$ and position $p$ into a $4\\times 4$ matrix $T \\in SE(3)$ lets you chain transforms from pelvis to fingertip via matrix multiplication, while unit quaternions keep floating-base attitude completely free of singularities.',
+    rigorous: 'Rigid motions inhabit the Lie group $SE(3) = SO(3) \\ltimes \\mathbb{R}^3$ with analytical inverse $T^{-1} = [R^T, -R^T p; 0, 1]$. Product of Exponentials $T(\\theta) = \\prod_i e^{[\\mathcal{S}_i]\\theta_i} M$ eliminates DH frame ambiguity, and virtual work enforces velocity-wrench duality $\\mathcal{V} = J\\dot{q} \\iff \\tau = J^T\\mathcal{F}$.',
+  },
+  {
+    id: 'rob-ik-jacobian',
+    keywords: ['inverse kinematics', 'jacobian', 'singularity', 'manipulability', 'null-space', 'null space', 'redundant', '7-dof', 'damped least', 'dls', 'dexterous', 'floating base', 'urdf'],
+    title: 'Inverse Kinematics, Jacobians & Redundancy',
+    eli5: 'Forward kinematics is easy: if I tell you how much to bend your shoulder and elbow, you immediately know where your hand ends up. **Inverse kinematics** is the reverse puzzle: I point to a cookie jar and ask "how should you bend your shoulder and elbow to touch it?" Notice you can keep your hand glued to the jar while still wiggling your elbow up and down—that extra wiggle room is called the **null space**! And if you stretch your arm totally straight, it locks up (a **singularity**), which is why walking humanoids keep their knees slightly bent!',
+    intuition: 'The Jacobian $J(q)$ is the local speedometer converting joint speeds into hand speeds ($\\dot{x} = J\\dot{q}$). Damped Least-Squares IK ($\\Delta q = J^T(JJ^T + \\lambda^2 I)^{-1}e$) steps smoothly toward the target without exploding near singularities where manipulability $w = \\sqrt{\\det(JJ^T)} \\to 0$.',
+    rigorous: 'For redundant manipulators ($n > m$), $\\dot{q} = J^+\\dot{x}^* + (I - J^+J)\\dot{q}_0$ tracks primary task $\\dot{x}^*$ while projecting posture/collision avoidance $\\dot{q}_0$ into $\\ker(J)$. Regularizing $(JJ^T + \\lambda^2 I)^{-1}$ bounds singular values $\\sigma_i / (\\sigma_i^2 + \\lambda^2)$ near kinematic singularities.',
+  },
+  {
+    id: 'rob-dynamics-actuators',
+    keywords: ['euler-lagrange', 'lagrange', 'rnea', 'aba', 'featherstone', 'qdd', 'quasi-direct', 'harmonic', 'reflected inertia', 'backdriv', 'gear ratio', 'roller-screw', 'actuator', 'torque'],
+    title: 'Floating-Base Dynamics & QDD Actuators',
+    eli5: 'Try spinning a bicycle wheel by pushing the pedals in the highest gear—it feels super heavy and hard to push backward! A gearbox multiplies motor strength by $N$, **but** it makes the motor’s spinning weight feel $N^2$ times heavier! A 100:1 gearbox feels 10,000× stiffer—like landing on concrete stilts. Modern humanoids use **Quasi-Direct Drives (QDD)** with low gear ratios (around 8:1) so their legs feel springy, survive hard landings, and can sense forces just by feeling the motor electricity!',
+    intuition: 'A humanoid’s floating pelvis has 6 unactuated degrees of freedom ($M\\ddot{q} + C\\dot{q} + g = S^T\\tau + J_c^T f_c$), so it can only accelerate its body by pushing against the ground. Keeping gear ratios low ($I_{\\text{ref}} = N^2 I_m$) and placing heavy motors high in the thigh gives explosive swing speed and natural impact compliance.',
+    rigorous: 'Floating-base rigid-body dynamics follow $M(q)\\ddot{q} + C(q,\\dot{q})\\dot{q} + g(q) = S^T\\tau + J_c^T f_c$, solved in $O(n)$ via RNEA (inverse dynamics) and ABA (forward dynamics). Actuator reflected inertia $I_{\\text{ref}} = N^2 I_{\\text{rotor}}$ governs impact impulse and force transparency, favoring low-$N$ pancake BLDC QDDs or high-efficiency planetary roller screws.',
+  },
+  {
+    id: 'rob-pid-impedance',
+    keywords: ['pid', 'impedance', 'compliance', 'stiffness', 'damping', 'overshoot', 'operational-space', 'osc', 'gravity compensation', 'kp', 'kd'],
+    title: 'PID, Impedance & Operational-Space Control',
+    eli5: 'Imagine holding a mug with a stiff robot claw vs. your own hand. If a robot uses pure stiff position control, bumping into a table makes it push harder and harder until something breaks! **Impedance control** programs the motors to act like a gentle invisible spring ($K_p$) paired with a shock absorber ($K_d$): stiff enough to hold things accurately, yet soft enough to yield safely when it touches a person or table.',
+    intuition: 'In $\\tau = K_p(q^* - q) - K_d\\dot{q} + g(q)$, $K_p$ pulls the joint toward target $q^*$, $K_d$ kills ringing overshoot (targeting damping ratio $\\zeta \\approx 1$), and $g(q)$ cancels steady-state gravity sag. Operational-Space Control projects those virtual springs straight into 3D Cartesian hand space.',
+    rigorous: 'Joint-space PD+G control $\\tau = K_p(q^*-q) - K_d\\dot{q} + g(q)$ guarantees global asymptotic stability via Lyapunov candidate $V = \\frac{1}{2}\\dot{q}^T M\\dot{q} + \\frac{1}{2}e^T K_p e$. Operational-Space Control $\\tau = J^T \\Lambda(q)(\\ddot{x}^* + K_x e_x - D_x \\dot{x}) + h$ decouples task-space inertia $\\Lambda = (J M^{-1} J^T)^{-1}$.',
+  },
+  {
+    id: 'rob-lipm-zmp-dcm',
+    keywords: ['lipm', 'zmp', 'zero-moment', 'support polygon', 'capture point', 'dcm', 'divergent component', 'push recovery', 'wbc', 'quadratic program', 'friction cone', 'tipping', 'balance'],
+    title: 'LIPM, ZMP, Capture Point & Whole-Body QP',
+    eli5: 'Think of balancing a broomstick upside down on your palm. The **Zero-Moment Point (ZMP)** is where you push upward on the broom—for a humanoid, it MUST stay inside the footprint of its shoes or the robot tips over! And if someone shoves you while walking, the **Capture Point** ($\\xi$) is the exact spot on the floor where you have to land your next step so you stop smoothly instead of falling flat on your face!',
+    intuition: 'LIPM simplifies walking to $\\ddot{x} = \\omega_0^2(x - p_{\\text{ZMP}})$: to accelerate forward, shift ZMP backward toward your heel! Factoring out the Capture Point $\\xi = x + \\dot{x}/\\omega_0$ gives an exact footstep target for push recovery, while a 1,000 Hz Whole-Body QP coordinates all 35 joints without violating friction cones ($|f_x| \\le \\mu f_z$).',
+    rigorous: 'With $\\omega_0 = \\sqrt{g/z_c}$, LIPM splits into $\\dot{x} = \\omega_0(\\xi - x)$ and $\\dot{\\xi} = \\omega_0(\\xi - p_{\\text{ZMP}})$. Placing $p_{\\text{ZMP}} = \\xi$ yields $\\dot{\\xi} = 0$ and exponential CoM convergence. Whole-Body QP minimizes $\\sum w_k\\|J_k\\ddot{q} + \\dot{J}_k\\dot{q} - \\ddot{x}_k^*\\|^2$ subject to floating-base dynamics, unilateral friction pyramids, and actuator limits.',
+  },
+  {
+    id: 'rob-estimation-mpc',
+    keywords: ['imu', 'gyro', 'accelerometer', 'ekf', 'kalman', 'inekf', 'odometry', 'slam', 'elevation map', 'lidar', 'mpc', 'model predictive', 'centroidal', 'receding horizon', 'trajopt'],
+    title: 'IMU State Estimation, SLAM & Centroidal MPC',
+    eli5: 'Inside a humanoid’s chest are two tiny inner-ear sensors: a **gyroscope** (smooth and fast, but slowly forgets which way is up) and an **accelerometer** (always knows where gravity pulls down, but gets rattled every time a foot stomps the floor). Sensor fusion (Kalman filtering) blends both so the robot stays steady even during stomping! Meanwhile, **MPC** is like playing chess 5 moves ahead—planning the next few footsteps, taking one step, and immediately replanning 50 times every second!',
+    intuition: 'Contact-Aided EKF fuses IMU rates with stationary stance-foot kinematics ($v_{\\text{foot}} = 0$) to estimate pelvis velocity without GPS. Above it, a 2.5D elevation map tracks stairs and obstacles, while 50 Hz Centroidal MPC optimizes future ground forces over a receding horizon for dynamic walking and jumping.',
+    rigorous: 'Complementary/EKF fusion combines high-pass gyro integration with low-pass gravity/kinematic updates (often on Lie group $SE_K(3)$ via InEKF). Centroidal MPC enforces $\\dot{l} = \\sum f_i + mg$ and $\\dot{k} = \\sum (p_i - p_{\\text{CoM}})\\times f_i + \\tau_i$ over horizon $H$ at 50–100 Hz feeding a 1 kHz WBC tracker.',
+  },
+  {
+    id: 'rob-rl-diffusion-vla',
+    keywords: ['ppo', 'reinforcement learning', 'sim-to-real', 'sim2real', 'domain randomization', 'asymmetric actor', 'diffusion policy', 'action chunk', 'act', 'teleoperation', 'vla', 'vision-language', 'cbf', 'control barrier', 'foundation'],
+    title: 'RL Locomotion, Diffusion Policies & Humanoid VLAs',
+    eli5: 'How do modern humanoids learn to walk on ice and fold laundry? For walking, engineers put **4,000 virtual robots** inside a video-game physics world with randomly slippery floors, heavy backpacks, and surprise shoves (**Domain Randomization**) so they practice years of walking in an afternoon! For delicate hands, **Diffusion Policies** watch humans teleoperate the robot and learn to paint smooth action sequences—never awkwardly averaging "go left" and "go right" into a crash! Finally, **VLAs** add a smart brain (System 2) to understand English commands while fast reflexes (System 1) move the body safely.',
+    intuition: 'GPU-parallel PPO with Asymmetric Actor-Critic achieves zero-shot sim-to-real locomotion by hiding privileged sim state from the Actor. For bimanual dexterity, Action Chunking & Diffusion Policies capture multimodal human trajectories cleanly. Frontier VLAs pair a ~7 Hz Vision-Language Model with a ~100 Hz motor head and a 1 kHz Control Barrier Function safety shield.',
+    rigorous: 'PPO optimizes clipped surrogate objective $L^{\\text{CLIP}}(\\theta)$ under randomized dynamics $p(\\phi)$ to close the sim-to-real gap. Diffusion Policies sample action chunks $A_t$ via iterative denoising $A_t^{k-1} = \\alpha(A_t^k - \\gamma\\varepsilon_\\theta(O_t, A_t^k, k)) + \\sigma z$. Dual-rate VLAs decouple semantic VLM reasoning from high-rate visuomotor flow/diffusion policies guarded by CBF-QP safety filters.',
+  },
 ];
 
 function scoreConcept(concept, queryText, chapter) {
@@ -169,7 +229,7 @@ function scoreConcept(concept, queryText, chapter) {
   if (chapter) {
     const chContext = `${chapter.title} ${chapter.subtitle}`.toLowerCase();
     for (const kw of concept.keywords) {
-      if (chContext.includes(kw)) score += 1.1;
+      if (chContext.includes(kw)) score += 1.4;
     }
   }
   return score;
@@ -177,11 +237,18 @@ function scoreConcept(concept, queryText, chapter) {
 
 function findGlossaryHits(text) {
   const lower = text.toLowerCase();
-  return GLOSSARY_TERMS.filter((g) => lower.includes(g.term.toLowerCase().split(' (')[0]));
+  return ALL_GLOSSARY.filter((g) => lower.includes(g.term.toLowerCase().split(' (')[0]));
 }
 
-export function getSuggestedPrompts(chapter) {
+export function getSuggestedPrompts(chapter, domain = 'quantum') {
   if (!chapter) {
+    if (domain === 'robotics') {
+      return [
+        'ELI5 what Zero-Moment Point (ZMP) means',
+        'Why do humanoids use Quasi-Direct Drive (QDD) motors?',
+        'How does Sim-to-Real PPO walking transfer to real hardware?',
+      ];
+    }
     return [
       'ELI5 what a qubit is',
       'Why does entanglement not allow FTL messaging?',
@@ -381,6 +448,7 @@ export async function queryLiveLLM({
   apiKey,
   glmEndpoint = 'global',
   glmModel = 'glm-4.5-flash',
+  domain = 'quantum',
   prompt,
   highlightedText,
   mode,
@@ -402,7 +470,12 @@ export async function queryLiveLLM({
         .join(' | ')}`
     : 'General Quantum Computing Study Hub context.';
 
-  const systemPrompt = `You are Hilbert, an extraordinary quantum computing tutor (style: Richard Feynman meets Scott Aaronson).
+  const isRobotics = chapter?.domain === 'robotics' || domain === 'robotics';
+  const persona = isRobotics
+    ? 'You are Lagrange, an extraordinary humanoid robotics tutor (style: Russ Tedrake meets Marc Raibert).'
+    : 'You are Hilbert, an extraordinary quantum computing tutor (style: Richard Feynman meets Scott Aaronson).';
+
+  const systemPrompt = `${persona}
 ${chapterSummary}
 Requested Style: ${modeInstructions[mode] || modeInstructions.intuition}
 Never use generic filler like "Great question!". Be direct, accurate, and illuminating. Format math with inline $...$ LaTeX.`;

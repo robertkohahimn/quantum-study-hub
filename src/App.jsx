@@ -3,10 +3,12 @@ import Masthead from './components/Masthead';
 import HomeAtlas from './components/views/HomeAtlas';
 import LessonReader from './components/views/LessonReader';
 import QuantumLab from './components/views/QuantumLab';
+import RoboticsLab from './components/views/RoboticsLab';
 import ReferenceCompendium from './components/views/ReferenceCompendium';
 import FloatingTutorPanel from './components/FloatingTutorPanel';
 import StudyNotebookDrawer from './components/StudyNotebookDrawer';
-import { ALL_CHAPTERS, getChapterById } from './data/curriculum';
+import { ALL_CHAPTERS, getChapterById, getAnyChapterById } from './data/curriculum';
+import { ALL_ROBOTICS_CHAPTERS, getRoboticsChapterById } from './data/roboticsCurriculum';
 
 const STORAGE_KEY = 'hilbert_quantum_study_v1';
 const NOTES_STORAGE_KEY = 'hilbert_study_notes_v1';
@@ -35,11 +37,18 @@ function loadSavedNotes() {
 export default function App() {
   const saved = loadSavedState();
 
+  const [domain, setDomain] = useState(saved?.domain || 'quantum'); // 'quantum' | 'robotics'
   const [activeView, setActiveView] = useState('atlas'); // 'atlas' | 'reader' | 'lab' | 'reference'
-  const [activeChapterId, setActiveChapterId] = useState(
+
+  const [quantumChapterId, setQuantumChapterId] = useState(
     saved?.lastChapterId || 'ch-01-complex-phasors'
   );
+  const [roboticsChapterId, setRoboticsChapterId] = useState(
+    saved?.lastRoboticsChapterId || 'rob-01-so3-quaternions'
+  );
+
   const [labPresetId, setLabPresetId] = useState('bell-phi-plus');
+  const [roboticsLabMode, setRoboticsLabMode] = useState('balance');
   const [theme, setTheme] = useState(saved?.theme || 'ivory');
 
   const [tutorOpen, setTutorOpen] = useState(false);
@@ -58,13 +67,20 @@ export default function App() {
     () => new Set(saved?.solvedChecks || [])
   );
 
-  // Sync theme attribute on <html>
+  const isRobotics = domain === 'robotics';
+  const activeChapterId = isRobotics ? roboticsChapterId : quantumChapterId;
+  const activeChapter = isRobotics
+    ? getRoboticsChapterById(roboticsChapterId)
+    : getChapterById(quantumChapterId);
+
+  // Sync theme & domain attributes on <html>
   useEffect(() => {
     document.documentElement.setAttribute(
       'data-theme',
       theme === 'slate' ? 'slate' : 'ivory'
     );
-  }, [theme]);
+    document.documentElement.setAttribute('data-domain', domain);
+  }, [theme, domain]);
 
   // Keyboard shortcut: press N (outside inputs) to toggle Study Notebook
   useEffect(() => {
@@ -89,24 +105,30 @@ export default function App() {
 
   // Update page <title> contextually
   useEffect(() => {
+    const brand = isRobotics ? 'Lagrange' : 'Hilbert';
     if (activeView === 'reader') {
-      const ch = getChapterById(activeChapterId);
-      document.title = `Ch. ${ch.number}: ${ch.title} — Hilbert`;
+      document.title = `Ch. ${activeChapter.number}: ${activeChapter.title} — ${brand}`;
     } else if (activeView === 'lab') {
-      document.title = 'Quantum Statevector Lab — Hilbert';
+      document.title = isRobotics
+        ? 'Humanoid Robotics Lab — Lagrange'
+        : 'Quantum Statevector Lab — Hilbert';
     } else if (activeView === 'reference') {
-      document.title = 'Reference Compendium — Hilbert';
+      document.title = `Reference Compendium — ${brand}`;
     } else {
-      document.title = 'Hilbert — Quantum Computing Study Hub';
+      document.title = isRobotics
+        ? 'Lagrange — Humanoid Robotics Study Hub'
+        : 'Hilbert — Quantum Computing Study Hub';
     }
-  }, [activeView, activeChapterId]);
+  }, [activeView, activeChapter, isRobotics]);
 
   // Persist study progress locally
   useEffect(() => {
     try {
       const payload = {
+        domain,
         theme,
-        lastChapterId: activeChapterId,
+        lastChapterId: quantumChapterId,
+        lastRoboticsChapterId: roboticsChapterId,
         completedChapters: Array.from(completedChapters),
         bookmarks: Array.from(bookmarks),
         solvedChecks: Array.from(solvedChecks),
@@ -115,7 +137,7 @@ export default function App() {
     } catch {
       // Ignore storage quota errors
     }
-  }, [theme, activeChapterId, completedChapters, bookmarks, solvedChecks]);
+  }, [domain, theme, quantumChapterId, roboticsChapterId, completedChapters, bookmarks, solvedChecks]);
 
   // Persist study notes locally
   useEffect(() => {
@@ -135,6 +157,16 @@ export default function App() {
     }
     return map;
   }, [notes]);
+
+  const domainChapters = isRobotics ? ALL_ROBOTICS_CHAPTERS : ALL_CHAPTERS;
+  const domainCompletedCount = useMemo(() => {
+    const ids = new Set(domainChapters.map((c) => c.id));
+    let count = 0;
+    for (const id of completedChapters) {
+      if (ids.has(id)) count++;
+    }
+    return count;
+  }, [domainChapters, completedChapters]);
 
   const handleAddNote = ({ chapterId, tag = 'insight', body = '', quote = '' }) => {
     const now = Date.now();
@@ -160,13 +192,31 @@ export default function App() {
     setNotes((prev) => prev.filter((n) => n.id !== id));
   };
 
+  const handleSwitchDomain = (nextDomain) => {
+    if (nextDomain === domain) return;
+    setDomain(nextDomain);
+    setActiveView('atlas');
+    window.scrollTo(0, 0);
+  };
+
   const handleOpenChapter = (chapterId) => {
-    setActiveChapterId(chapterId);
+    const ch = getAnyChapterById(chapterId);
+    if (ch?.domain === 'robotics') {
+      setDomain('robotics');
+      setRoboticsChapterId(chapterId);
+    } else {
+      setDomain('quantum');
+      setQuantumChapterId(chapterId);
+    }
     setActiveView('reader');
   };
 
-  const handleOpenLab = (presetId) => {
-    if (presetId) setLabPresetId(presetId);
+  const handleOpenLab = (target) => {
+    if (isRobotics) {
+      if (target) setRoboticsLabMode(target);
+    } else if (target) {
+      setLabPresetId(target);
+    }
     setActiveView('lab');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -234,18 +284,18 @@ export default function App() {
     setSolvedChecks(new Set());
   };
 
-  const activeChapter = getChapterById(activeChapterId);
-
   return (
     <div className="app-shell">
       <Masthead
+        domain={domain}
+        onSwitchDomain={handleSwitchDomain}
         activeView={activeView}
         onNavigate={(v) => {
           setActiveView(v);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        completedCount={completedChapters.size}
-        totalChapters={ALL_CHAPTERS.length}
+        completedCount={domainCompletedCount}
+        totalChapters={domainChapters.length}
         notesCount={notes.length}
         notebookOpen={notebookOpen}
         onToggleNotebook={handleToggleNotebook}
@@ -256,6 +306,8 @@ export default function App() {
       <div className="main-content">
         {activeView === 'atlas' && (
           <HomeAtlas
+            key={domain}
+            domain={domain}
             completedChapters={completedChapters}
             solvedChecks={solvedChecks}
             lastChapterId={activeChapterId}
@@ -268,6 +320,7 @@ export default function App() {
         {activeView === 'reader' && (
           <LessonReader
             key={activeChapterId}
+            domain={domain}
             chapterId={activeChapterId}
             onSelectChapter={handleOpenChapter}
             completedChapters={completedChapters}
@@ -287,16 +340,25 @@ export default function App() {
           />
         )}
 
-        {activeView === 'lab' && (
-          <QuantumLab
-            key={labPresetId}
-            initialPresetId={labPresetId}
-            theme={theme}
-          />
-        )}
+        {activeView === 'lab' &&
+          (isRobotics ? (
+            <RoboticsLab
+              key={roboticsLabMode}
+              initialMode={roboticsLabMode}
+              theme={theme}
+            />
+          ) : (
+            <QuantumLab
+              key={labPresetId}
+              initialPresetId={labPresetId}
+              theme={theme}
+            />
+          ))}
 
         {activeView === 'reference' && (
           <ReferenceCompendium
+            key={domain}
+            domain={domain}
             completedChapters={completedChapters}
             bookmarks={bookmarks}
             solvedChecks={solvedChecks}
@@ -308,6 +370,7 @@ export default function App() {
 
       <FloatingTutorPanel
         ref={tutorRef}
+        domain={domain}
         isOpen={tutorOpen}
         hideFab={notebookOpen}
         onToggleOpen={handleToggleTutor}
@@ -317,6 +380,7 @@ export default function App() {
       />
 
       <StudyNotebookDrawer
+        domain={domain}
         isOpen={notebookOpen}
         onClose={() => setNotebookOpen(false)}
         onSwitchToTutor={() => {
@@ -335,8 +399,16 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="site-footer-inner">
-          <span>HILBERT · QUANTUM COMPUTING STUDY HUB</span>
-          <span>Exact Complex Statevector Engine (1–5 Qubits) · 18 Chapters · KaTeX Typesetting</span>
+          <span>
+            {isRobotics
+              ? 'LAGRANGE · HUMANOID ROBOTICS STUDY HUB'
+              : 'HILBERT · QUANTUM COMPUTING STUDY HUB'}
+          </span>
+          <span>
+            {isRobotics
+              ? 'Planar Kinematics, DLS IK & LIPM Physics · 18 Chapters · KaTeX Typesetting'
+              : 'Exact Complex Statevector Engine (1–5 Qubits) · 18 Chapters · KaTeX Typesetting'}
+          </span>
         </div>
       </footer>
     </div>

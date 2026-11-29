@@ -1,6 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { RichText } from './MathFormula';
-import { getChapterById, ALL_CHAPTERS } from '../data/curriculum';
+import { getAnyChapterById, ALL_CHAPTERS } from '../data/curriculum';
+import { ALL_ROBOTICS_CHAPTERS } from '../data/roboticsCurriculum';
 
 const NOTE_TAGS = [
   { id: 'insight', label: 'Insight' },
@@ -10,7 +11,7 @@ const NOTE_TAGS = [
   { id: 'tutor', label: 'Tutor' },
 ];
 
-const QUICK_MATH = [
+const QUANTUM_MATH = [
   { label: '|0⟩', insert: '$|0\\rangle$' },
   { label: '|1⟩', insert: '$|1\\rangle$' },
   { label: '|ψ⟩', insert: '$|\\psi\\rangle$' },
@@ -20,6 +21,19 @@ const QUICK_MATH = [
   { label: 'θ', insert: '$\\theta$' },
   { label: 'φ', insert: '$\\phi$' },
   { label: 'π', insert: '$\\pi$' },
+  { label: '$…$', insert: '$  $', cursorOffset: -2 },
+];
+
+const ROBOTICS_MATH = [
+  { label: 'SE(3)', insert: '$SE(3)$' },
+  { label: 'J(q)', insert: '$J(q)$' },
+  { label: 'τ', insert: '$\\tau$' },
+  { label: 'q̈', insert: '$\\ddot{q}$' },
+  { label: 'ξ', insert: '$\\xi$' },
+  { label: 'ω₀', insert: '$\\omega_0$' },
+  { label: 'μ', insert: '$\\mu$' },
+  { label: 'θ', insert: '$\\theta$' },
+  { label: 'λ', insert: '$\\lambda$' },
   { label: '$…$', insert: '$  $', cursorOffset: -2 },
 ];
 
@@ -35,6 +49,7 @@ function formatRelativeTime(ts) {
 }
 
 export default function StudyNotebookDrawer({
+  domain = 'quantum',
   isOpen,
   onClose,
   onSwitchToTutor,
@@ -45,6 +60,7 @@ export default function StudyNotebookDrawer({
   onDeleteNote,
   onJumpToChapter,
 }) {
+  const quickMath = domain === 'robotics' ? ROBOTICS_MATH : QUANTUM_MATH;
   const [scope, setScope] = useState('chapter'); // 'chapter' | 'all'
   const [tagFilter, setTagFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -71,7 +87,7 @@ export default function StudyNotebookDrawer({
         return false;
       }
       if (q) {
-        const ch = n.chapterId ? getChapterById(n.chapterId) : null;
+        const ch = n.chapterId ? getAnyChapterById(n.chapterId) : null;
         const hay = `${n.body} ${n.quote || ''} ${n.tag} ${ch ? ch.title : ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -139,9 +155,10 @@ export default function StudyNotebookDrawer({
       grouped.get(key).push(n);
     }
 
-    // Order by chapter number
+    // Order by chapter number across both Quantum & Humanoid volumes
     const orderedKeys = [
       ...ALL_CHAPTERS.map((c) => c.id).filter((id) => grouped.has(id)),
+      ...ALL_ROBOTICS_CHAPTERS.map((c) => c.id).filter((id) => grouped.has(id)),
       ...(grouped.has('general') ? ['general'] : []),
     ];
 
@@ -149,8 +166,10 @@ export default function StudyNotebookDrawer({
       if (key === 'general') {
         lines.push('## General Study Notes', '');
       } else {
-        const ch = getChapterById(key);
-        lines.push(`## Part ${ch.trackNumeral} · Ch. ${ch.number}: ${ch.title}`, '');
+        const ch = getAnyChapterById(key);
+        if (!ch) continue;
+        const vol = ch.domain === 'robotics' ? 'Humanoid' : 'Quantum';
+        lines.push(`## [${vol}] Part ${ch.trackNumeral} · Ch. ${ch.number}: ${ch.title}`, '');
       }
       for (const n of grouped.get(key)) {
         lines.push(`### [${n.tag.toUpperCase()}]`);
@@ -167,7 +186,7 @@ export default function StudyNotebookDrawer({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'hilbert-quantum-study-notes.md';
+    a.download = 'hilbert-lagrange-study-notes.md';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -203,9 +222,9 @@ export default function StudyNotebookDrawer({
               id="notebook-to-tutor-btn"
               className="tutor-icon-btn"
               onClick={onSwitchToTutor}
-              title="Switch to Hilbert AI Tutor"
+              title="Switch to AI Tutor"
             >
-              ψ Tutor
+              {domain === 'robotics' ? 'ℒ Tutor' : 'ψ Tutor'}
             </button>
           )}
           {notes.length > 0 && (
@@ -304,8 +323,8 @@ export default function StudyNotebookDrawer({
           </button>
         </div>
 
-        <div className="quick-math-bar" aria-label="Insert Quantum Math Symbols">
-          {QUICK_MATH.map((s) => (
+        <div className="quick-math-bar" aria-label="Insert Math Symbols">
+          {quickMath.map((s) => (
             <button
               type="button"
               key={s.label}
@@ -380,7 +399,7 @@ export default function StudyNotebookDrawer({
           </div>
         ) : (
           visibleNotes.map((note) => {
-            const ch = note.chapterId ? getChapterById(note.chapterId) : null;
+            const ch = note.chapterId ? getAnyChapterById(note.chapterId) : null;
             const isEditing = editingId === note.id;
 
             return (

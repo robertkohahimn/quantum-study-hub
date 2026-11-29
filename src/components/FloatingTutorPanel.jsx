@@ -20,6 +20,7 @@ function loadAiSettings() {
 
 export default function FloatingTutorPanel({
   ref,
+  domain = 'quantum',
   isOpen,
   hideFab,
   onToggleOpen,
@@ -27,6 +28,7 @@ export default function FloatingTutorPanel({
   activeView,
   onSaveToNotes,
 }) {
+  const isRobotics = domain === 'robotics';
   const savedCfg = loadAiSettings();
 
   const [mode, setMode] = useState('eli5'); // 'eli5' | 'intuition' | 'rigorous'
@@ -103,6 +105,7 @@ export default function FloatingTutorPanel({
             apiKey: activeApiKey,
             glmEndpoint,
             glmModel,
+            domain,
             prompt: cleanPrompt,
             highlightedText: quote,
             mode: useMode,
@@ -111,7 +114,7 @@ export default function FloatingTutorPanel({
           });
         } catch (err) {
           setNotice(
-            `${err.message} — fell back to Built-in Quantum Tutor.`
+            `${err.message} — fell back to Built-in Tutor.`
           );
           reply = generateBuiltInTutorReply({
             prompt: cleanPrompt,
@@ -175,15 +178,19 @@ export default function FloatingTutorPanel({
     sendQuestion({ promptText: draft, quote: attachedQuote });
   };
 
-  const suggestions = getSuggestedPrompts(chapter);
+  const suggestions = getSuggestedPrompts(chapter, domain);
   const contextBadge =
     activeView === 'reader' && chapter
       ? `Ch. ${chapter.number} · ${chapter.title}`
       : activeView === 'lab'
-      ? 'Quantum Circuit Lab'
+      ? isRobotics
+        ? 'Humanoid Robotics Lab'
+        : 'Quantum Circuit Lab'
       : activeView === 'reference'
       ? 'Reference Compendium'
-      : 'Curriculum Atlas';
+      : isRobotics
+      ? 'Humanoid Robotics Atlas'
+      : 'Quantum Curriculum Atlas';
 
   const engineLabel =
     provider === 'glm' && activeApiKey.trim()
@@ -194,6 +201,9 @@ export default function FloatingTutorPanel({
       ? 'OpenAI'
       : 'Built-in';
 
+  const glyph = isRobotics ? 'ℒ' : 'ψ';
+  const tutorBrand = isRobotics ? 'Lagrange Tutor' : 'Hilbert Tutor';
+
   if (!isOpen) {
     if (hideFab) return null;
     return (
@@ -201,10 +211,10 @@ export default function FloatingTutorPanel({
         id="floating-tutor-fab"
         className="tutor-fab"
         onClick={() => onToggleOpen(true)}
-        aria-label="Open Hilbert AI Quantum Tutor"
+        aria-label={`Open ${tutorBrand}`}
       >
         <span className="tutor-fab-glyph" aria-hidden="true">
-          ψ
+          {glyph}
         </span>
         <span className="tutor-fab-text">
           <span className="tutor-fab-title">AI Tutor</span>
@@ -222,17 +232,17 @@ export default function FloatingTutorPanel({
     <aside
       id="floating-tutor-panel"
       className={`tutor-panel ${expanded ? 'expanded' : ''}`}
-      aria-label="Hilbert AI Quantum Tutor"
+      aria-label={tutorBrand}
     >
       {/* Header */}
       <div className="tutor-header">
         <div className="tutor-header-left">
           <span className="tutor-glyph" aria-hidden="true">
-            ψ
+            {glyph}
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="tutor-title-row">
-              <span className="tutor-name">Hilbert Tutor</span>
+              <span className="tutor-name">{tutorBrand}</span>
               <span className="tutor-engine-tag">{engineLabel}</span>
             </div>
             <div className="tutor-context-line" title={contextBadge}>
@@ -512,7 +522,7 @@ export default function FloatingTutorPanel({
             placeholder={
               attachedQuote
                 ? 'Ask about this highlighted passage...'
-                : `Ask about ${chapter ? `Ch. ${chapter.number}` : 'quantum computing'}...`
+                : `Ask about ${chapter ? `Ch. ${chapter.number}` : isRobotics ? 'humanoid robotics' : 'quantum computing'}...`
             }
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

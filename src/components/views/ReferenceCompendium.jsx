@@ -4,45 +4,72 @@ import {
   GLOSSARY_TERMS,
   PRIMARY_BIBLIOGRAPHY,
 } from '../../data/referenceData';
-import { CURRICULUM_TRACKS, getChapterById } from '../../data/curriculum';
+import {
+  ROBOTICS_OPERATORS_REF,
+  ROBOTICS_GLOSSARY,
+  ROBOTICS_BIBLIOGRAPHY,
+} from '../../data/roboticsReferenceData';
+import { CURRICULUM_TRACKS, getAnyChapterById } from '../../data/curriculum';
+import { ROBOTICS_TRACKS } from '../../data/roboticsCurriculum';
 import { MathBlock } from '../MathFormula';
 
 export default function ReferenceCompendium({
+  domain = 'quantum',
   completedChapters,
   bookmarks,
   solvedChecks,
   onOpenChapter,
   onResetProgress,
 }) {
+  const isRobotics = domain === 'robotics';
+
+  const operators = isRobotics ? ROBOTICS_OPERATORS_REF : GATE_REFERENCE;
+  const glossary = isRobotics ? ROBOTICS_GLOSSARY : GLOSSARY_TERMS;
+  const bibliography = isRobotics ? ROBOTICS_BIBLIOGRAPHY : PRIMARY_BIBLIOGRAPHY;
+  const tracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
+
   const [subTab, setSubTab] = useState('gates'); // 'gates' | 'glossary' | 'ledger'
-  const [selectedGateIdx, setSelectedGateIdx] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState(0);
   const [query, setQuery] = useState('');
 
-  const selectedGate = GATE_REFERENCE[selectedGateIdx];
+  const safeIdx = selectedIdx < operators.length ? selectedIdx : 0;
+  const selectedOp = operators[safeIdx];
 
   const filteredGlossary = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return GLOSSARY_TERMS;
-    return GLOSSARY_TERMS.filter(
+    if (!q) return glossary;
+    return glossary.filter(
       (item) =>
         item.term.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.definition.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, glossary]);
 
-  const totalChecks = CURRICULUM_TRACKS.reduce(
-    (sum, t) => sum + t.chapters.reduce((cs, ch) => cs + ch.checks.length, 0),
-    0
+  const domainChapterIds = new Set(tracks.flatMap((t) => t.chapters.map((c) => c.id)));
+  const domainCompletedCount = Array.from(completedChapters).filter((id) =>
+    domainChapterIds.has(id)
+  ).length;
+
+  const domainCheckIds = new Set(
+    tracks.flatMap((t) => t.chapters.flatMap((ch) => ch.checks.map((ck) => ck.id)))
   );
+  const domainSolvedCount = Array.from(solvedChecks).filter((id) =>
+    domainCheckIds.has(id)
+  ).length;
+  const domainBookmarks = Array.from(bookmarks).filter((id) => domainChapterIds.has(id));
 
   return (
     <div className="reference-layout">
       <div className="atlas-header" style={{ marginBottom: '2rem' }}>
         <div>
-          <h1 className="atlas-heading">Reference Compendium</h1>
+          <h1 className="atlas-heading">
+            {isRobotics ? 'Humanoid Robotics Compendium' : 'Reference Compendium'}
+          </h1>
           <p className="atlas-sub">
-            Unitary operator matrices, algebraic identities, formal definitions, and your personal mastery ledger.
+            {isRobotics
+              ? 'Spatial transforms, Jacobians, bipedal balance equations, glossary, and your robotics mastery ledger.'
+              : 'Unitary operator matrices, algebraic identities, formal definitions, and your personal mastery ledger.'}
           </p>
         </div>
 
@@ -51,13 +78,13 @@ export default function ReferenceCompendium({
             className={`filter-btn ${subTab === 'gates' ? 'active' : ''}`}
             onClick={() => setSubTab('gates')}
           >
-            Gate Matrices
+            {isRobotics ? 'Transforms & Equations' : 'Gate Matrices'}
           </button>
           <button
             className={`filter-btn ${subTab === 'glossary' ? 'active' : ''}`}
             onClick={() => setSubTab('glossary')}
           >
-            Glossary ({GLOSSARY_TERMS.length})
+            Glossary ({glossary.length})
           </button>
           <button
             className={`filter-btn ${subTab === 'ledger' ? 'active' : ''}`}
@@ -68,20 +95,20 @@ export default function ReferenceCompendium({
         </div>
       </div>
 
-      {/* Tab 1: Gate & Operator Reference */}
+      {/* Tab 1: Operators / Equations Reference */}
       {subTab === 'gates' && (
         <div className="ref-gate-grid">
           <div className="ref-gate-list">
-            {GATE_REFERENCE.map((gate, idx) => (
+            {operators.map((op, idx) => (
               <button
-                key={gate.symbol}
-                className={`ref-gate-btn ${selectedGateIdx === idx ? 'active' : ''}`}
-                onClick={() => setSelectedGateIdx(idx)}
+                key={op.symbol}
+                className={`ref-gate-btn ${safeIdx === idx ? 'active' : ''}`}
+                onClick={() => setSelectedIdx(idx)}
               >
                 <span className="mono" style={{ fontWeight: 600 }}>
-                  {gate.symbol}
+                  {op.symbol}
                 </span>
-                <span style={{ fontSize: '0.82rem', opacity: 0.82 }}>{gate.name}</span>
+                <span style={{ fontSize: '0.82rem', opacity: 0.82 }}>{op.name}</span>
               </button>
             ))}
           </div>
@@ -101,47 +128,56 @@ export default function ReferenceCompendium({
             >
               <div>
                 <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--vermilion)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                  {selectedGate.group} · {selectedGate.qubits}-Qubit Unitary
+                  {selectedOp.group}
+                  {selectedOp.qubits ? ` · ${selectedOp.qubits}-Qubit Unitary` : ''}
                 </span>
                 <h2 style={{ fontSize: '1.85rem', marginTop: '0.2rem' }}>
-                  {selectedGate.name} ({selectedGate.symbol})
+                  {selectedOp.name} ({selectedOp.symbol})
                 </h2>
               </div>
               <span className="track-badge" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
-                {selectedGate.blochAxis}
+                {selectedOp.blochAxis}
               </span>
             </div>
 
             <div className="widget-split" style={{ marginBottom: '1.25rem' }}>
               <div>
                 <div className="readout-cell-label" style={{ marginBottom: '0.35rem' }}>
-                  Matrix Representation
+                  {isRobotics ? 'Core Formulation' : 'Matrix Representation'}
                 </div>
-                <MathBlock tex={`${selectedGate.symbol} = ${selectedGate.matrixTex}`} />
+                <MathBlock
+                  tex={
+                    isRobotics
+                      ? selectedOp.matrixTex
+                      : `${selectedOp.symbol} = ${selectedOp.matrixTex}`
+                  }
+                />
               </div>
               <div>
                 <div className="readout-cell-label" style={{ marginBottom: '0.35rem' }}>
-                  Basis Action
+                  {isRobotics ? 'Key Property / Law' : 'Basis Action'}
                 </div>
-                <MathBlock tex={selectedGate.actionTex} />
+                <MathBlock tex={selectedOp.actionTex} />
               </div>
             </div>
 
             <p style={{ fontSize: '0.96rem', lineHeight: 1.7, color: 'var(--ink-secondary)', marginBottom: '1.35rem' }}>
-              {selectedGate.notes}
+              {selectedOp.notes}
             </p>
 
             <div className="readout-grid">
               <div className="readout-cell">
-                <div className="readout-cell-label">Eigenvalues</div>
+                <div className="readout-cell-label">
+                  {isRobotics ? 'Mathematical Structure' : 'Eigenvalues'}
+                </div>
                 <div className="readout-cell-value" style={{ fontSize: '0.88rem' }}>
-                  {selectedGate.eigenvalues}
+                  {selectedOp.eigenvalues}
                 </div>
               </div>
               <div className="readout-cell">
                 <div className="readout-cell-label">Key Identities</div>
                 <div className="readout-cell-value" style={{ fontSize: '0.84rem', fontWeight: 500 }}>
-                  {selectedGate.identities.join('  ·  ')}
+                  {selectedOp.identities.join('  ·  ')}
                 </div>
               </div>
             </div>
@@ -149,16 +185,20 @@ export default function ReferenceCompendium({
         </div>
       )}
 
-      {/* Tab 2: Searchable Quantum Glossary */}
+      {/* Tab 2: Searchable Glossary */}
       {subTab === 'glossary' && (
         <div>
           <input
             type="search"
             className="glossary-search"
-            placeholder="Filter terms (e.g., Clifford, Stabilizer, Barren Plateau, Bloch...)"
+            placeholder={
+              isRobotics
+                ? 'Filter terms (QDD, ZMP, Jacobian, Capture Point, Diffusion Policy...)'
+                : 'Filter terms (Clifford, Stabilizer, Barren Plateau, Bloch...)'
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search Quantum Glossary"
+            aria-label="Search Glossary"
           />
 
           <div className="glossary-list">
@@ -179,17 +219,19 @@ export default function ReferenceCompendium({
           <div className="readout-grid" style={{ marginBottom: '2rem' }}>
             <div className="readout-cell">
               <div className="readout-cell-label">Chapters Mastered</div>
-              <div className="readout-cell-value">{completedChapters.size} / 18</div>
+              <div className="readout-cell-value">
+                {domainCompletedCount} / {domainChapterIds.size}
+              </div>
             </div>
             <div className="readout-cell">
               <div className="readout-cell-label">Concept Checks Solved</div>
               <div className="readout-cell-value">
-                {solvedChecks.size} / {totalChecks}
+                {domainSolvedCount} / {domainCheckIds.size}
               </div>
             </div>
             <div className="readout-cell">
               <div className="readout-cell-label">Saved Bookmarks</div>
-              <div className="readout-cell-value">{bookmarks.size}</div>
+              <div className="readout-cell-value">{domainBookmarks.length}</div>
             </div>
           </div>
 
@@ -197,7 +239,7 @@ export default function ReferenceCompendium({
             Track-by-Track Mastery
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', marginBottom: '2.5rem' }}>
-            {CURRICULUM_TRACKS.map((track) => {
+            {tracks.map((track) => {
               const done = track.chapters.filter((ch) => completedChapters.has(ch.id)).length;
               const pct = (done / track.chapters.length) * 100;
               return (
@@ -239,12 +281,13 @@ export default function ReferenceCompendium({
             })}
           </div>
 
-          {bookmarks.size > 0 && (
+          {domainBookmarks.length > 0 && (
             <div style={{ marginBottom: '2.5rem' }}>
               <h2 style={{ fontSize: '1.45rem', marginBottom: '0.75rem' }}>Bookmarked Chapters</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {Array.from(bookmarks).map((cid) => {
-                  const ch = getChapterById(cid);
+                {domainBookmarks.map((cid) => {
+                  const ch = getAnyChapterById(cid);
+                  if (!ch) return null;
                   return (
                     <button
                       key={cid}
@@ -263,11 +306,11 @@ export default function ReferenceCompendium({
             Primary Textbooks & Papers
           </h2>
           <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-            Essential primary literature to read alongside this platform as you advance toward independent research.
+            Essential primary literature to read alongside this volume as you advance toward independent research.
           </p>
 
           <div className="bib-list">
-            {PRIMARY_BIBLIOGRAPHY.map((b) => (
+            {bibliography.map((b) => (
               <div key={b.title} className="bib-item">
                 <div>
                   <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-tertiary)' }}>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import BlochSphereCanvas from '../BlochSphereCanvas';
+import HumanoidRigCanvas from '../HumanoidRigCanvas';
 import {
   applySingleQubitGate,
   createZeroState,
@@ -7,7 +8,9 @@ import {
   getSingleQubitMatrix,
 } from '../../engine/quantumSimulator';
 import { formatComplex } from '../../engine/complex';
+import { HUMANOID_POSES, computeHumanoidFK } from '../../engine/roboticsEngine';
 import { CURRICULUM_TRACKS } from '../../data/curriculum';
+import { ROBOTICS_TRACKS } from '../../data/roboticsCurriculum';
 
 const HERO_GATES = [
   { type: 'H', label: 'H', tone: 'cobalt' },
@@ -19,9 +22,19 @@ const HERO_GATES = [
   { type: 'Ry', label: 'Ry(π/3)', angle: Math.PI / 3, tone: 'malachite' },
 ];
 
-const LEVEL_FILTERS = ['All', 'Scratch', 'Foundations', 'Core', 'Algorithms', 'Advanced', 'Expert'];
+const HERO_POSE_KEYS = [
+  { id: 'balanced-stance', label: 'Stance', tone: 'cobalt' },
+  { id: 'athletic-squat', label: 'Squat', tone: 'malachite' },
+  { id: 'forward-reach', label: 'Reach', tone: 'ochre' },
+  { id: 'push-recovery', label: 'Push +ẍ', tone: 'vermilion' },
+  { id: 'tipping-limit', label: 'Tip Edge', tone: 'vermilion' },
+];
+
+const QUANTUM_FILTERS = ['All', 'Scratch', 'Foundations', 'Core', 'Algorithms', 'Advanced', 'Expert'];
+const ROBOTICS_FILTERS = ['All', 'Scratch', 'Foundations', 'Core', 'Locomotion', 'Advanced', 'Expert'];
 
 export default function HomeAtlas({
+  domain = 'quantum',
   completedChapters,
   solvedChecks,
   lastChapterId,
@@ -29,11 +42,20 @@ export default function HomeAtlas({
   onOpenLab,
   theme,
 }) {
-  // Interactive Hero Qubit State
+  const isRobotics = domain === 'robotics';
+
+  // Quantum Hero Qubit State
   const [heroState, setHeroState] = useState(() =>
     applySingleQubitGate(createZeroState(1), 1, 0, getSingleQubitMatrix('Ry', Math.PI / 3))
   );
   const [gateTape, setGateTape] = useState(['Ry(π/3)']);
+
+  // Humanoid Hero Pose State
+  const [heroPoseId, setHeroPoseId] = useState('balanced-stance');
+  const activeHeroPose =
+    HUMANOID_POSES.find((p) => p.id === heroPoseId) || HUMANOID_POSES[0];
+  const heroFk = computeHumanoidFK(activeHeroPose.joints, activeHeroPose.accel);
+
   const [levelFilter, setLevelFilter] = useState('All');
 
   const bloch = getQubitBlochInfo(heroState, 1, 0);
@@ -49,16 +71,35 @@ export default function HomeAtlas({
     setGateTape([]);
   };
 
-  const filteredTracks = CURRICULUM_TRACKS.map((track) => ({
-    ...track,
-    chapters:
-      levelFilter === 'All'
-        ? track.chapters
-        : track.chapters.filter((ch) => ch.difficulty === levelFilter),
-  })).filter((track) => track.chapters.length > 0);
+  const sourceTracks = isRobotics ? ROBOTICS_TRACKS : CURRICULUM_TRACKS;
+  const levelFilters = isRobotics ? ROBOTICS_FILTERS : QUANTUM_FILTERS;
 
-  const totalChapters = CURRICULUM_TRACKS.reduce((s, t) => s + t.chapters.length, 0);
-  const hasProgress = completedChapters.size > 0;
+  const filteredTracks = sourceTracks
+    .map((track) => ({
+      ...track,
+      chapters:
+        levelFilter === 'All'
+          ? track.chapters
+          : track.chapters.filter((ch) => ch.difficulty === levelFilter),
+    }))
+    .filter((track) => track.chapters.length > 0);
+
+  const domainChapterIds = new Set(
+    sourceTracks.flatMap((t) => t.chapters.map((c) => c.id))
+  );
+  const domainCompletedCount = Array.from(completedChapters).filter((id) =>
+    domainChapterIds.has(id)
+  ).length;
+  const domainCheckIds = new Set(
+    sourceTracks.flatMap((t) => t.chapters.flatMap((c) => c.checks.map((ck) => ck.id)))
+  );
+  const domainSolvedCount = Array.from(solvedChecks).filter((id) =>
+    domainCheckIds.has(id)
+  ).length;
+  const totalChapters = domainChapterIds.size;
+  const defaultFirstChapter = isRobotics
+    ? 'rob-01-so3-quaternions'
+    : 'ch-01-complex-phasors';
 
   return (
     <div>
@@ -67,112 +108,174 @@ export default function HomeAtlas({
         <div className="container">
           <div className="hero-grid">
             <div>
-              <div className="hero-kicker">Interactive Treatise & Statevector Laboratory</div>
+              <div className="hero-kicker">
+                {isRobotics
+                  ? 'Volume II · Humanoid Kinematics, Control & Embodied AI'
+                  : 'Volume I · Interactive Treatise & Statevector Laboratory'}
+              </div>
               <h1 className="hero-title">
-                Quantum computing, from <em>first principles</em> to fault tolerance.
+                {isRobotics ? (
+                  <>
+                    Humanoid robotics, from <em>spatial kinematics</em> to embodied AI.
+                  </>
+                ) : (
+                  <>
+                    Quantum computing, from <em>first principles</em> to fault tolerance.
+                  </>
+                )}
               </h1>
               <p className="hero-lede">
-                A rigorous, self-contained curriculum spanning complex amplitudes, Bloch geometry,
-                Bell nonlocality, Shor’s factoring engine, open-system decoherence, and topological
-                surface codes—paired with an exact multi-qubit statevector laboratory.
+                {isRobotics
+                  ? 'A rigorous, self-contained curriculum spanning SO(3) quaternions, Jacobian inverse kinematics, QDD actuators, LIPM/ZMP bipedal balance, Whole-Body QP control, GPU-parallel RL sim-to-real, and generalist VLA foundation models.'
+                  : 'A rigorous, self-contained curriculum spanning complex amplitudes, Bloch geometry, Bell nonlocality, Shor’s factoring engine, open-system decoherence, and topological surface codes—paired with an exact multi-qubit statevector laboratory.'}
               </p>
 
               <div className="hero-actions">
                 <button
                   id="hero-start-btn"
                   className="btn btn-primary"
-                  onClick={() => onOpenChapter(lastChapterId || 'ch-01-complex-phasors')}
+                  onClick={() => onOpenChapter(lastChapterId || defaultFirstChapter)}
                 >
-                  {hasProgress ? 'Continue Study →' : 'Begin at Chapter I →'}
+                  {domainCompletedCount > 0 ? 'Continue Study →' : 'Begin at Chapter I →'}
                 </button>
                 <button
                   id="hero-lab-btn"
                   className="btn btn-secondary"
-                  onClick={() => onOpenLab('bell-phi-plus')}
+                  onClick={() => onOpenLab(isRobotics ? 'balance' : 'bell-phi-plus')}
                 >
-                  Open Quantum Lab
+                  {isRobotics ? 'Open Robotics Lab' : 'Open Quantum Lab'}
                 </button>
               </div>
 
               <div className="hero-metrics">
                 <div>
-                  <div className="hero-metric-val">18</div>
+                  <div className="hero-metric-val">{totalChapters}</div>
                   <div className="hero-metric-label">Structured Chapters</div>
                 </div>
                 <div>
-                  <div className="hero-metric-val">7</div>
+                  <div className="hero-metric-val">{isRobotics ? '6' : '7'}</div>
                   <div className="hero-metric-label">Live Physics Figures</div>
                 </div>
                 <div>
                   <div className="hero-metric-val">
-                    {completedChapters.size}/{totalChapters}
+                    {domainCompletedCount}/{totalChapters}
                   </div>
                   <div className="hero-metric-label">
-                    Mastered · {solvedChecks.size} Checks
+                    Mastered · {domainSolvedCount} Checks
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Live Single-Qubit Bloch Instrument */}
-            <div className="hero-instrument" aria-label="Interactive Single-Qubit Bloch Instrument">
-              <div className="instrument-bar">
-                <span className="instrument-label">Live Qubit · Bloch Sphere</span>
-                <span className="instrument-hint">Drag to orbit · Press gates</span>
-              </div>
-
-              <div className="hero-bloch-stage">
-                <BlochSphereCanvas
-                  x={bloch.x}
-                  y={bloch.y}
-                  z={bloch.z}
-                  size={272}
-                  theme={theme}
-                />
-              </div>
-
-              <div className="hero-state-readout">
-                <div className="ket-display-line">
-                  |ψ⟩ = ({formatComplex(heroState[0], 3)})|0⟩ + ({formatComplex(heroState[1], 3)})|1⟩
+            {/* Domain-Specific Live Hero Instrument */}
+            {isRobotics ? (
+              <div className="hero-instrument" aria-label="Interactive Humanoid Balance Blueprint">
+                <div className="instrument-bar">
+                  <span className="instrument-label">Live Humanoid · ZMP Balance Rig</span>
+                  <span className="instrument-hint">Press poses to test CoM & torques</span>
                 </div>
-                <div className="prob-split-bar" aria-hidden="true">
-                  <div
-                    className="prob-split-zero"
-                    style={{ width: `${bloch.p0 * 100}%` }}
-                  />
-                  <div
-                    className="prob-split-one"
-                    style={{ width: `${bloch.p1 * 100}%` }}
+
+                <div className="hero-bloch-stage">
+                  <HumanoidRigCanvas
+                    joints={activeHeroPose.joints}
+                    accel={activeHeroPose.accel}
+                    width={315}
+                    height={272}
+                    theme={theme}
                   />
                 </div>
-                <div className="prob-split-labels">
-                  <span>P(|0⟩) {(bloch.p0 * 100).toFixed(1)}%</span>
-                  <span>
-                    {gateTape.length > 0 ? `|0⟩ → ${gateTape.join(' · ')}` : 'Initial |0⟩'}
-                  </span>
-                  <span>P(|1⟩) {(bloch.p1 * 100).toFixed(1)}%</span>
+
+                <div className="hero-state-readout">
+                  <div className="ket-display-line">
+                    CoM ({(heroFk.com.x * 100).toFixed(1)}, {(heroFk.com.z * 100).toFixed(0)}) cm · ZMP {(heroFk.zmpX * 100).toFixed(1)} cm
+                  </div>
+                  <div className="prob-split-bar" aria-hidden="true">
+                    <div
+                      className="prob-split-zero"
+                      style={{
+                        width: `${Math.max(4, Math.min(96, ((heroFk.zmpX + 0.14) / 0.36) * 100))}%`,
+                        background: heroFk.inSupport ? 'var(--malachite)' : 'var(--vermilion)',
+                      }}
+                    />
+                  </div>
+                  <div className="prob-split-labels">
+                    <span>
+                      {heroFk.inSupport
+                        ? `Stable (+${(heroFk.stabilityMargin * 100).toFixed(1)} cm)`
+                        : 'Tipping (Step Required)'}
+                    </span>
+                    <span>Knee τ: {Math.abs(heroFk.torques.knee).toFixed(0)} N·m</span>
+                  </div>
+                </div>
+
+                <div className="hero-gate-keys">
+                  {HERO_POSE_KEYS.map((pk) => (
+                    <button
+                      key={pk.id}
+                      className={`gate-key-btn ${pk.tone}`}
+                      style={
+                        heroPoseId === pk.id
+                          ? { background: 'var(--ink-primary)', color: 'var(--bg-surface)', borderColor: 'var(--ink-primary)' }
+                          : undefined
+                      }
+                      onClick={() => setHeroPoseId(pk.id)}
+                    >
+                      {pk.label}
+                    </button>
+                  ))}
                 </div>
               </div>
+            ) : (
+              <div className="hero-instrument" aria-label="Interactive Single-Qubit Bloch Instrument">
+                <div className="instrument-bar">
+                  <span className="instrument-label">Live Qubit · Bloch Sphere</span>
+                  <span className="instrument-hint">Drag to orbit · Press gates</span>
+                </div>
 
-              <div className="hero-gate-keys">
-                {HERO_GATES.map((g) => (
-                  <button
-                    key={g.label}
-                    className={`gate-key-btn ${g.tone}`}
-                    onClick={() => applyHeroGate(g)}
-                    title={`Apply ${g.label} gate`}
-                  >
-                    {g.label}
+                <div className="hero-bloch-stage">
+                  <BlochSphereCanvas
+                    x={bloch.x}
+                    y={bloch.y}
+                    z={bloch.z}
+                    size={272}
+                    theme={theme}
+                  />
+                </div>
+
+                <div className="hero-state-readout">
+                  <div className="ket-display-line">
+                    |ψ⟩ = ({formatComplex(heroState[0], 3)})|0⟩ + ({formatComplex(heroState[1], 3)})|1⟩
+                  </div>
+                  <div className="prob-split-bar" aria-hidden="true">
+                    <div className="prob-split-zero" style={{ width: `${bloch.p0 * 100}%` }} />
+                    <div className="prob-split-one" style={{ width: `${bloch.p1 * 100}%` }} />
+                  </div>
+                  <div className="prob-split-labels">
+                    <span>P(|0⟩) {(bloch.p0 * 100).toFixed(1)}%</span>
+                    <span>
+                      {gateTape.length > 0 ? `|0⟩ → ${gateTape.join(' · ')}` : 'Initial |0⟩'}
+                    </span>
+                    <span>P(|1⟩) {(bloch.p1 * 100).toFixed(1)}%</span>
+                  </div>
+                </div>
+
+                <div className="hero-gate-keys">
+                  {HERO_GATES.map((g) => (
+                    <button
+                      key={g.label}
+                      className={`gate-key-btn ${g.tone}`}
+                      onClick={() => applyHeroGate(g)}
+                      title={`Apply ${g.label} gate`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                  <button className="gate-key-btn reset-btn" onClick={resetHeroQubit}>
+                    Reset |0⟩
                   </button>
-                ))}
-                <button
-                  className="gate-key-btn reset-btn"
-                  onClick={resetHeroQubit}
-                >
-                  Reset |0⟩
-                </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -182,14 +285,16 @@ export default function HomeAtlas({
         <div className="container">
           <div className="atlas-header">
             <div>
-              <h2 className="atlas-heading">Curriculum Atlas</h2>
+              <h2 className="atlas-heading">
+                {isRobotics ? 'Humanoid Robotics Atlas' : 'Curriculum Atlas'}
+              </h2>
               <p className="atlas-sub">
                 Six progressive volumes—each chapter pairs formal derivations with interactive experiments and Socratic checks.
               </p>
             </div>
 
             <div className="filter-strip" role="tablist" aria-label="Filter syllabus by depth">
-              {LEVEL_FILTERS.map((lvl) => (
+              {levelFilters.map((lvl) => (
                 <button
                   key={lvl}
                   className={`filter-btn ${levelFilter === lvl ? 'active' : ''}`}
@@ -233,9 +338,7 @@ export default function HomeAtlas({
                       </div>
 
                       <div className="chapter-row-meta">
-                        {chapter.widget && (
-                          <span className="interactive-tag">Live Figure</span>
-                        )}
+                        {chapter.widget && <span className="interactive-tag">Live Figure</span>}
                         <span>{chapter.difficulty}</span>
                         <span>·</span>
                         <span>{chapter.duration}</span>
